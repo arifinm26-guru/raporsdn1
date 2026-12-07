@@ -1,0 +1,2537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Rapor SD Kurikulum Merdeka — SDN 1 Sungai Buluh</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Kertas Rapor A4 Preview & Print */
+        .rapor-sheet {
+            background: #ffffff;
+            width: 100%;
+            max-width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto 2rem auto;
+            padding: 15mm 16mm;
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.12);
+            border-radius: 6px;
+            color: #000000;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 11pt;
+            line-height: 1.38;
+            position: relative;
+        }
+        .rapor-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 6px;
+            margin-bottom: 12px;
+        }
+        .rapor-table th, .rapor-table td {
+            border: 1px solid #000000;
+            padding: 5px 7px;
+            vertical-align: top;
+        }
+        .rapor-table th {
+            background-color: #f1f5f9;
+            font-weight: bold;
+            text-align: center;
+        }
+        .rapor-meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            font-size: 10.5pt;
+        }
+        .rapor-meta-table td {
+            padding: 2px 4px;
+            vertical-align: top;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm 12mm;
+            }
+            body {
+                background: #ffffff !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only-container {
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+            }
+            .rapor-sheet {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: auto !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            .rapor-sheet:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            .rapor-table th {
+                background-color: #e2e8f0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="no-print bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center text-amber-300 text-xl shadow-inner border border-white/20">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">E-Rapor SD Kurikulum Merdeka</h1>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-900 rounded-full">v2.5 Multi-Kelas</span>
+                    </div>
+                    <p class="text-xs text-blue-200 truncate max-w-xs sm:max-w-md" id="header-school-subtitle">SDN 1 Sungai Buluh • Tahun Pelajaran 2026/2027</p>
+                </div>
+            </div>
+
+            <!-- Pemilih Kelas & Aksi Cepat -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 bg-white/15 border border-white/25 rounded-xl px-2.5 py-1.5">
+                    <i class="fa-solid fa-layer-group text-amber-300 text-xs"></i>
+                    <select id="header-class-switcher" onchange="switchActiveClass(this.value)" title="Pindah Kelas (Data Siswa & TP Otomatis Menyesuaikan)" class="bg-transparent text-white text-xs font-bold outline-none cursor-pointer">
+                        <option value="Kelas 1 / Fase A" class="text-slate-900">Kelas 1 / Fase A</option>
+                        <option value="Kelas 2 A / Fase A" class="text-slate-900">Kelas 2 A / Fase A</option>
+                        <option value="Kelas 2 B / Fase A" class="text-slate-900">Kelas 2 B / Fase A</option>
+                        <option value="Kelas 3 / Fase B" class="text-slate-900" selected>Kelas 3 / Fase B</option>
+                        <option value="Kelas 4 A / Fase B" class="text-slate-900">Kelas 4 A / Fase B</option>
+                        <option value="Kelas 4 B / Fase B" class="text-slate-900">Kelas 4 B / Fase B</option>
+                        <option value="Kelas 5 / Fase C" class="text-slate-900">Kelas 5 / Fase C</option>
+                        <option value="Kelas 6 / Fase C" class="text-slate-900">Kelas 6 / Fase C</option>
+                    </select>
+                </div>
+                <span id="save-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-1.5 rounded-xl">
+                    <i class="fa-solid fa-cloud-check"></i> Tersimpan Otomatis
+                </span>
+                <button onclick="exportBackupJSON()" title="Simpan Cadangan Data ke Komputer" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-download"></i> <span class="hidden md:inline">Backup</span>
+                </button>
+                <label title="Pulihkan Data dari File Backup" class="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-upload"></i> <span class="hidden md:inline">Restore</span>
+                    <input type="file" id="restore-file-input" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                </label>
+            </div>
+        </div>
+
+        <!-- Stepper Navigation Tabs -->
+        <div class="bg-blue-950/60 border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto no-scrollbar gap-1 py-2">
+                <button onclick="switchTab('tab-settings')" id="btn-tab-settings" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-white text-blue-900 shadow-sm">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-800 text-xs flex items-center justify-center font-bold">1</span>
+                    Identitas & Bank TP
+                </button>
+                <button onclick="switchTab('tab-students')" id="btn-tab-students" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-blue-100 hover:bg-white/10">
+                    <span class="w-5 h-5 rounded-full bg-white/15 text-white text-xs flex items-center justify-center font-bold">2</span>
+                    Data Siswa (<span id="nav-student-count">0</span>)
+                </button>
+                <button onclick="switchTab('tab-grades')" id="btn-tab-grades" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-blue-100 hover:bg-white/10">
+                    <span class="w-5 h-5 rounded-full bg-white/15 text-white text-xs flex items-center justify-center font-bold">3</span>
+                    Input Nilai Fix & Catatan
+                </button>
+                <button onclick="switchTab('tab-preview')" id="btn-tab-preview" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-blue-100 hover:bg-white/10">
+                    <span class="w-5 h-5 rounded-full bg-white/15 text-white text-xs flex items-center justify-center font-bold">4</span>
+                    Pratinjau & Cetak Rapor
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: IDENTITAS SEKOLAH & BANK TP                              -->
+        <!-- =============================================================== -->
+        <section id="tab-settings" class="tab-panel space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-school text-blue-600"></i> Identitas Sekolah, Kelas & Wali Kelas
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Mengubah pilihan Kelas otomatis memuat data siswa, wali kelas, dan TP kelas tersebut.</p>
+                    </div>
+                    <button onclick="resetToSchoolDefaults()" class="self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Reset Default Sekolah
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah</label>
+                        <input type="text" id="set-schoolName" onchange="updateSetting('schoolName', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">NPSN</label>
+                        <input type="text" id="set-npsn" onchange="updateSetting('npsn', this.value)" placeholder="Contoh: 30302145" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Sekolah</label>
+                        <input type="text" id="set-schoolAddress" onchange="updateSetting('schoolAddress', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas & Fase Aktif</label>
+                        <select id="set-classPhase" onchange="switchActiveClass(this.value)" class="w-full px-3.5 py-2 rounded-xl border-2 border-blue-400 bg-blue-50/40 font-semibold text-blue-950 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="Kelas 1 / Fase A">Kelas 1 / Fase A</option>
+                            <option value="Kelas 2 A / Fase A">Kelas 2 A / Fase A</option>
+                            <option value="Kelas 2 B / Fase A">Kelas 2 B / Fase A</option>
+                            <option value="Kelas 3 / Fase B">Kelas 3 / Fase B</option>
+                            <option value="Kelas 4 A / Fase B">Kelas 4 A / Fase B</option>
+                            <option value="Kelas 4 B / Fase B">Kelas 4 B / Fase B</option>
+                            <option value="Kelas 5 / Fase C">Kelas 5 / Fase C</option>
+                            <option value="Kelas 6 / Fase C">Kelas 6 / Fase C</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Semester</label>
+                        <select id="set-semester" onchange="updateSetting('semester', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                            <option value="1 (Ganjil)">1 (Ganjil)</option>
+                            <option value="2 (Genap)">2 (Genap)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun Pelajaran</label>
+                        <input type="text" id="set-academicYear" onchange="updateSetting('academicYear', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Wali Kelas (<span id="label-walikelas-class" class="text-blue-600">Kelas 3</span>)</label>
+                        <input type="text" id="set-teacherName" onchange="updateSetting('teacherName', this.value)" placeholder="Masukkan nama guru wali kelas" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">NIP Wali Kelas</label>
+                        <input type="text" id="set-teacherNip" onchange="updateSetting('teacherNip', this.value)" placeholder="-" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kepala Sekolah</label>
+                        <input type="text" id="set-principalName" onchange="updateSetting('principalName', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">NIP Kepala Sekolah</label>
+                        <input type="text" id="set-principalNip" onchange="updateSetting('principalNip', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat & Tanggal Rapor</label>
+                        <input type="text" id="set-reportDate" onchange="updateSetting('reportDate', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">KKTP / Batas Perlu Bimbingan</label>
+                        <input type="number" min="50" max="95" id="set-kktp" onchange="updateSetting('kktp', parseInt(this.value) || 70)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kamar / Bank Tujuan Pembelajaran (TP) Acak per Mapel -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-shuffle text-indigo-600"></i> Kamar Bank Tujuan Pembelajaran (TP) Acak — <span id="bank-tp-class-label" class="text-blue-700">Kelas 3 / Fase B</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Masukkan beberapa butir TP per mata pelajaran (<strong>1 baris = 1 TP</strong>). Anda bebas mengedit atau menambah TP baru. Saat nilai siswa diinput, sistem memilih <strong>1 TP secara acak</strong> untuk tiap siswa.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 self-start sm:self-auto">
+                        <button onclick="reloadCurriculumTPsForCurrentClass()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrows-rotate"></i> Muat Ulang Bank TP Kelas Ini
+                        </button>
+                        <button onclick="addNewSubject()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Tambah Mapel
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-bold text-slate-600 uppercase bg-slate-50">
+                                <th class="py-3 px-3 rounded-tl-xl w-12 text-center">No</th>
+                                <th class="py-3 px-3 w-64">Nama Mata Pelajaran</th>
+                                <th class="py-3 px-3 w-32">Singkatan</th>
+                                <th class="py-3 px-3">Daftar Pilihan Tujuan Pembelajaran (TP) — Pisahkan Per Baris Baru (Enter)</th>
+                                <th class="py-3 px-3 rounded-tr-xl w-16 text-center">Hapus</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjects-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: DATA SISWA                                               -->
+        <!-- =============================================================== -->
+        <section id="tab-students" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus text-blue-600"></i> Tambah Peserta Didik (<span id="add-stu-class-label" class="text-blue-700">Kelas 3 / Fase B</span>)
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Tambahkan siswa satu per satu atau gunakan tombol Copy-Paste dari Excel.</p>
+                    </div>
+                    <button onclick="toggleModal('import-excel-modal', true)" class="px-4 py-2 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-2 self-start sm:self-auto">
+                        <i class="fa-solid fa-file-excel"></i> Paste Cepat dari Excel
+                    </button>
+                </div>
+
+                <form id="add-student-form" onsubmit="handleAddStudent(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+                        <input type="text" id="stu-name" required placeholder="Contoh: Ahmad Baihaqqi Maulana" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">NIS</label>
+                        <input type="text" id="stu-nis" placeholder="Contoh: 1021" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">NISN</label>
+                        <input type="text" id="stu-nisn" placeholder="10 digit NISN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
+                        <select id="stu-gender" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat, Tanggal Lahir</label>
+                        <input type="text" id="stu-birth" placeholder="Contoh: Hulu Sungai Tengah, 2017-04-29" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Orang Tua/Wali</label>
+                        <input type="text" id="stu-parent" placeholder="Nama Ayah/Ibu" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-3">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Peserta Didik</label>
+                        <input type="text" id="stu-address" value="Desa Sungai Buluh" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full py-2 px-4 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Simpan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabel Daftar Siswa -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h3 class="text-base font-bold text-slate-800">Daftar Peserta Didik — <span id="students-active-class-label" class="text-blue-700">Kelas 3 / Fase B</span></h3>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="search-student-input" onkeyup="renderStudentsTable()" placeholder="Cari nama / NISN..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button onclick="confirmDeleteAllStudents()" class="px-3 py-1.5 rounded-xl text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Hapus Semua
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-bold text-slate-600 uppercase bg-slate-50">
+                                <th class="py-3 px-4 w-12 text-center">No</th>
+                                <th class="py-3 px-4">Nama Lengkap</th>
+                                <th class="py-3 px-4">NIS / NISN</th>
+                                <th class="py-3 px-4">L/P</th>
+                                <th class="py-3 px-4">Tempat, Tanggal Lahir</th>
+                                <th class="py-3 px-4">Orang Tua / Wali</th>
+                                <th class="py-3 px-4">Alamat</th>
+                                <th class="py-3 px-4 text-center w-24">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: INPUT NILAI FIX & ABSENSI                                -->
+        <!-- =============================================================== -->
+        <section id="tab-grades" class="tab-panel hidden space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-table-cells text-blue-600"></i> Input Nilai Akhir (Fix), Absensi & Catatan Wali Kelas
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Ketik nilai 0–100 (sistem memilih 1 TP secara acak per siswa), isi absensi (S/I/A), serta ketik <strong>Catatan Wali Kelas</strong> langsung di sampingnya.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="generateAllStudentsDescriptions()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Deskripsi Acak Semua
+                    </button>
+                    <button onclick="exportLegerCSV()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-csv"></i> Unduh Leger (CSV)
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse" id="grades-spreadsheet-table">
+                        <thead id="grades-table-head">
+                            <!-- Rendered by JS -->
+                        </thead>
+                        <tbody id="grades-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 4: PRATINJAU & CETAK RAPOR                                  -->
+        <!-- =============================================================== -->
+        <section id="tab-preview" class="tab-panel hidden space-y-5">
+            <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Pilih Siswa</label>
+                        <select id="preview-student-select" onchange="renderRaporPreview()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-blue-500 outline-none min-w-[240px]">
+                            <!-- Rendered by JS -->
+                        </select>
+                    </div>
+                    <div class="flex items-end gap-1.5 pt-4 md:pt-5">
+                        <button onclick="navigatePreviewStudent(-1)" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold" title="Siswa Sebelumnya">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button onclick="navigatePreviewStudent(1)" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold" title="Siswa Berikutnya">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="printSingleRapor()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i> Cetak Siswa Ini (PDF / Print)
+                    </button>
+                    <button onclick="printAllRapors()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 bg-amber-400 hover:bg-amber-500 shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-copy"></i> Cetak Semua Kelas (<span id="print-all-count">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <div id="rapor-preview-container" class="print-only-container bg-slate-200/70 p-3 sm:p-6 rounded-2xl border border-slate-300/80 overflow-x-auto">
+                <!-- Rendered A4 Sheets -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 1: PASTE CEPAT DARI EXCEL                                     -->
+    <!-- =================================================================== -->
+    <div id="import-excel-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-file-excel text-emerald-600"></i> Impor Cepat Data Siswa dari Excel
+                </h3>
+                <button onclick="toggleModal('import-excel-modal', false)" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-800 mb-4 space-y-1">
+                <p class="font-semibold"><i class="fa-solid fa-circle-info mr-1"></i> Petunjuk Copy-Paste dari Excel / Google Sheets:</p>
+                <p>1. Blok kolom di Excel Anda dengan urutan: <strong>Nama Lengkap | NIS | NISN | L/P | Tempat, Tanggal Lahir | Nama Ortu (Opsional)</strong></p>
+                <p>2. Salin (Ctrl+C), lalu tempel (Ctrl+V) pada kotak di bawah ini.</p>
+            </div>
+            <textarea id="excel-paste-area" rows="7" class="w-full border border-slate-300 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Contoh (pisahkan dengan Tab dari Excel):&#10;Ahmad Zaini	1021	0154829101	L	Hulu Sungai Tengah, 2017-05-12	H. Abdurrahman&#10;Siti Aminah	1022	0154829102	P	Barabai, 2017-08-19	M. Yusuf"></textarea>
+            <div class="flex justify-end gap-2 mt-4">
+                <button onclick="toggleModal('import-excel-modal', false)" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                <button onclick="processExcelPaste()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700">
+                    <i class="fa-solid fa-check mr-1"></i> Tambahkan ke Daftar Siswa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 2: DETAIL RAPOR SISWA (DESKRIPSI MAPEL, EKSKUL, CATATAN)      -->
+    <!-- =================================================================== -->
+    <div id="student-detail-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-gradient-to-r from-blue-900 to-indigo-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold" id="modal-stu-title">Detail Rapor Siswa</h3>
+                    <p class="text-xs text-blue-200" id="modal-stu-subtitle">Sesuaikan deskripsi capaian kompetensi, ekstrakurikuler (Drum Band / Pramuka), dan catatan wali kelas.</p>
+                </div>
+                <button onclick="toggleModal('student-detail-modal', false)" class="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1" id="modal-detail-body">
+                <!-- Rendered dynamically -->
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+                <button onclick="regenerateCurrentModalDescriptions()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200">
+                    <i class="fa-solid fa-shuffle mr-1"></i> Acak Ulang Semua TP Siswa Ini
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="toggleModal('student-detail-modal', false)" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm">
+                        <i class="fa-solid fa-check mr-1"></i> Selesai & Simpan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 3: KONFIRMASI (PENGGANTI CONFIRM BAWAAN BROWSER)              -->
+    <!-- =================================================================== -->
+    <div id="custom-confirm-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+            <h3 class="text-base font-bold text-slate-800 mb-2" id="confirm-modal-title">Konfirmasi</h3>
+            <p class="text-sm text-slate-600 mb-5" id="confirm-modal-message">Apakah Anda yakin?</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                <button id="confirm-modal-yes-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =================================================================== -->
+    <!-- APPLICATION LOGIC (JAVASCRIPT)                                      -->
+    <!-- =================================================================== -->
+    <script>
+        const STORAGE_KEY = 'erapor_sd_kurmer_sdn1_sungai_buluh_v4';
+
+        const DEFAULT_SETTINGS = {
+            schoolName: 'SDN 1 Sungai Buluh',
+            npsn: '',
+            schoolAddress: 'Desa Sungai Buluh, Kec. Labuan Amas Utara, Kab. Hulu Sungai Tengah',
+            classPhase: 'Kelas 3 / Fase B',
+            semester: '1 (Ganjil)',
+            academicYear: '2026/2027',
+            teacherName: 'Arifin M.',
+            teacherNip: '-',
+            principalName: 'Kepala Sekolah SDN 1 Sungai Buluh',
+            principalNip: '-',
+            reportDate: 'Sungai Buluh, 19 Desember 2026',
+            kktp: 70
+        };
+
+        const ALL_CLASS_PHASES = [
+            'Kelas 1 / Fase A',
+            'Kelas 2 A / Fase A',
+            'Kelas 2 B / Fase A',
+            'Kelas 3 / Fase B',
+            'Kelas 4 A / Fase B',
+            'Kelas 4 B / Fase B',
+            'Kelas 5 / Fase C',
+            'Kelas 6 / Fase C'
+        ];
+
+        function resolveBaseGradeKey(classPhase) {
+            if (!classPhase) return 'Kelas 3 / Fase B';
+            if (classPhase.startsWith('Kelas 1')) return 'Kelas 1 / Fase A';
+            if (classPhase.startsWith('Kelas 2')) return 'Kelas 2 / Fase A';
+            if (classPhase.startsWith('Kelas 3')) return 'Kelas 3 / Fase B';
+            if (classPhase.startsWith('Kelas 4')) return 'Kelas 4 / Fase B';
+            if (classPhase.startsWith('Kelas 5')) return 'Kelas 5 / Fase C';
+            if (classPhase.startsWith('Kelas 6')) return 'Kelas 6 / Fase C';
+            return 'Kelas 3 / Fase B';
+        }
+
+        // =========================================================================
+        // BANK DATA TP LENGKAP PER KELAS (KELAS 1 - KELAS 6) DARI FILE DOKUMEN GURU
+        // =========================================================================
+        const CURRICULUM_TP_BANK = {
+            'Kelas 1 / Fase A': {
+                '1 (Ganjil)': {
+                    pai: [
+                        'Mengenal huruf hijaiyah, harakat sederhana, dan pesan pokok Q.S. Al-Fatihah',
+                        'Memahami rukun iman dan mengimani Allah Swt. sebagai Pencipta alam semesta',
+                        'Membiasakan membaca basmalah, hamdalah, dan bersikap santun dalam keseharian',
+                        'Memahami rukun Islam dan melafalkan dua kalimat syahadat beserta artinya',
+                        'Menceritakan kisah keteladanan Nabi Adam a.s. dalam kehidupan sehari-hari'
+                    ],
+                    pkn: [
+                        'Mengenal bendera negara, lagu kebangsaan, simbol, dan sila-sila Pancasila dalam lambang negara Garuda Pancasila',
+                        'Menerapkan nilai-nilai Pancasila di lingkungan keluarga dan sekolah',
+                        'Mengenal aturan di lingkungan keluarga dan menunjukkan sikap mematuhi aturan yang berlaku'
+                    ],
+                    bind: [
+                        'Mengenali bentuk dan melafalkan bunyi huruf abjad serta merangkainya menjadi suku kata dan kata sederhana',
+                        'Memahami informasi dari bacaan dan tayangan yang dipirsa tentang diri dan lingkungan sekitar',
+                        'Menulis permulaan dengan cara memegang alat tulis yang benar dan menjiplak/menulis kata sederhana',
+                        'Berbicara dengan santun menggunakan volume dan intonasi yang tepat sesuai konteks'
+                    ],
+                    mtk: [
+                        'Membilang, membaca, dan menulis lambang bilangan cacah sampai dengan 10',
+                        'Membandingkan dan mengurutkan bilangan cacah sampai dengan 10',
+                        'Melakukan operasi penjumlahan dan pengurangan bilangan cacah sampai dengan 10',
+                        'Mengenal berbagai bentuk bangun datar (segitiga, segiempat, lingkaran) dan bangun ruang di sekitar'
+                    ],
+                    pjok: [
+                        'Mempraktikkan variasi pola gerak dasar lokomotor (jalan, lari, lompat) secara mandiri',
+                        'Mempraktikkan variasi pola gerak dasar non-lokomotor (memutar, mengayun, menekuk)',
+                        'Mempraktikkan variasi pola gerak dasar manipulatif (melempar dan menangkap bola)',
+                        'Mengenal bagian-bagian tubuh dan cara menjaga kebersihan diri'
+                    ],
+                    seni: [
+                        'Mengenali unsur garis, bentuk, dan warna pada benda-benda di lingkungan sekitar',
+                        'Membuat karya seni rupa dua dimensi sederhana dengan teknik menggambar dan mewarnai',
+                        'Membuat karya seni rupa sederhana dengan teknik menggunting dan menempel (kolase)'
+                    ],
+                    adab: [
+                        'Mengenal dan memahami adab makan dan minum dalam kehidupan sehari-hari',
+                        'Menyebutkan serta mempraktikkan adab makan dan minum yang baik dan sopan dalam kehidupan sehari-hari',
+                        'Menjelaskan pengertian adab meludah beserta dalil Al-Qur\'an atau Hadis yang berkaitan',
+                        'Mempraktikkan adab meludah dengan baik dan sopan',
+                        'Menjelaskan pengertian adab bersin beserta dalil Al-Qur\'an atau Hadis dan mempraktikkannya'
+                    ],
+                    bbanjar: [
+                        'Mengenal tokoh yang terdapat dalam kisah Pilanduk wan Siput serta mewarnai gambar tokohnya',
+                        'Memahami makna serta terampil memainkan permainan rakyat "Cuk-cuk Bimbi"',
+                        'Mengenal makanan khas Barabai "Apam Barabai" dan mewarnai gambar wadai khas daerah'
+                    ]
+                },
+                '2 (Genap)': {
+                    bbanjar: [
+                        'Mengenal dan menyanyikan lagu daerah Banjar "Ampar-ampar Pisang"',
+                        'Memahami makna serta terampil memainkan permainan rakyat "Ampar-ampar Pisang"',
+                        'Memahami informasi tentang Wisata Pagat serta terampil menggunakan kosakata dasar bahasa Banjar'
+                    ]
+                }
+            },
+            'Kelas 2 / Fase A': {
+                '1 (Ganjil)': {
+                    pai: [
+                        'Membaca, menghafal, dan memahami pesan pokok Q.S. An-Nas serta huruf hijaiyah bersambung',
+                        'Memahami makna Asmaul Husna Al-Hafiz, Al-Wali, Al-\'Alim, dan Al-Khabir',
+                        'Membiasakan perilaku terpuji seperti menyayangi sesama, empati, bertutur kata lembut, dan jujur',
+                        'Memahami ketentuan azan, iqamah, dan tata cara salat fardu dengan tertib',
+                        'Menceritakan kembali kisah keteladanan Nabi Nuh a.s. dalam bersabar dan bekerja keras'
+                    ],
+                    pkn: [
+                        'Menghubungkan simbol-simbol Pancasila dengan sila-sila Pancasila secara tepat',
+                        'Menerapkan nilai-nilai sila Pancasila dalam kehidupan sehari-hari di rumah dan sekolah',
+                        'Mengidentifikasi aturan di sekolah dan melaksanakan aturan tersebut dengan penuh tanggung jawab'
+                    ],
+                    bind: [
+                        'Memahami dan menjelaskan perasaan tokoh serta pesan dalam cerita yang dibaca atau didengar',
+                        'Menggunakan tanda titik, huruf kapital, dan kata tanya dalam kalimat sederhana',
+                        'Menuliskan kalimat sederhana untuk mendeskripsikan benda, tempat, atau pengalaman pribadi',
+                        'Menyampaikan pendapat dan menceritakan kembali isi bacaan secara lisan dengan runtut'
+                    ],
+                    mtk: [
+                        'Membilang, membaca, menulis, dan menentukan nilai tempat bilangan cacah sampai dengan 100',
+                        'Membandingkan dan mengurutkan bilangan cacah sampai dengan 100',
+                        'Menyelesaikan operasi penjumlahan dan pengurangan bilangan cacah sampai dengan 100',
+                        'Mengenal dan mengelompokkan bangun datar serta bangun ruang berdasarkan ciri-cirinya'
+                    ],
+                    pjok: [
+                        'Mempraktikkan variasi dan kombinasi pola gerak dasar lokomotor dalam permainan sederhana',
+                        'Mempraktikkan variasi dan kombinasi pola gerak dasar non-lokomotor dengan kontrol yang baik',
+                        'Mempraktikkan variasi pola gerak dasar manipulatif (menendang, menggiring, memukul bola)',
+                        'Mempraktikkan gerak dasar keseimbangan dan berguling dalam aktivitas senam lantai'
+                    ],
+                    seni: [
+                        'Mengeksplorasi unsur garis, bidang, warna primer/sekunder, dan tekstur dalam karya seni',
+                        'Menggambar pemandangan atau objek imajinatif menggunakan alat gambar yang sesuai',
+                        'Membuat karya cetak sederhana menggunakan bahan alam atau benda di sekitar'
+                    ],
+                    adab: [
+                        'Memahami pentingnya adab sebelum, saat, dan sesudah tidur serta menerapkannya untuk membentuk karakter kesabaran, ketenangan, dan kebersyukuran',
+                        'Memahami pengertian dan pentingnya adab berpakaian yang sesuai dengan norma sosial, budaya, dan agama serta menghargai perbedaan',
+                        'Memahami adab bercermin dalam Islam, menghafalkan doa bercermin beserta maknanya, dan mengamalkannya sehari-hari',
+                        'Memahami pentingnya bersyukur atas fisik yang diberikan Allah'
+                    ],
+                    bbanjar: [
+                        'Mengenal tokoh dan menceritakan kembali kisah "Warik wan Kukura"',
+                        'Mengenal makanan khas Barabai "Balikuhai" beserta langkah-langkah pembuatannya',
+                        'Mengetahui dan memahami kerajinan daerah anyaman nyiru beserta tahapan pembuatannya'
+                    ]
+                },
+                '2 (Genap)': {
+                    bbanjar: [
+                        'Mengenal dan menyanyikan lagu daerah Banjar "Anak Pipit"',
+                        'Memahami makna dan memainkan permainan rakyat "Bamainan Tali"',
+                        'Memahami informasi sejarah Masjid Keramat Pelajau serta mengenal bilangan dalam bahasa Banjar'
+                    ]
+                }
+            },
+            'Kelas 3 / Fase B': {
+                '1 (Ganjil)': {
+                    pai: [
+                        'Membaca, menghafal, dan memahami pesan pokok Q.S. Al-\'Alaq ayat 1-5',
+                        'Memahami sifat wajib, mustahil, dan jaiz bagi Allah Swt. serta Asmaul Husna Al-Wahhab dan Al-Kabir',
+                        'Menunjukkan perilaku berbakti kepada orang tua, menghormati guru, dan menghargai orang lain',
+                        'Memahami ketentuan dan hikmah melaksanakan ibadah puasa Ramadan',
+                        'Menceritakan kisah keteladanan Nabi Muhammad saw. pada masa kanak-kanak hingga remaja'
+                    ],
+                    pkn: [
+                        'Mengidentifikasi identitas diri, keluarga, dan teman sesuai budaya, suku bangsa, dan bahasa',
+                        'Menghargai perbedaan identitas masyarakat di lingkungan tempat tinggal sebagai anugerah Tuhan',
+                        'Mengidentifikasi hak dan kewajiban sebagai anggota keluarga dan warga sekolah',
+                        'Melaksanakan aturan dan kesepakatan bersama di lingkungan sekolah dengan disiplin'
+                    ],
+                    bind: [
+                        'Memahami ide pokok dan informasi rinci dari teks narasi maupun teks informatif yang dibaca',
+                        'Menggunakan huruf kapital, tanda baca, dan kaidah penulisan kalimat efektif (SPOK) dengan tepat',
+                        'Menulis cerita pengalaman atau teks deskripsi sederhana dengan alur yang runtut',
+                        'Berdiskusi dan menyampaikan gagasan secara aktif dengan bahasa yang santun'
+                    ],
+                    mtk: [
+                        'Membaca, menulis, menentukan nilai tempat, membandingkan, dan mengurutkan bilangan cacah sampai 1.000',
+                        'Menyelesaikan operasi penjumlahan dan pengurangan bilangan cacah sampai 1.000',
+                        'Menyelesaikan operasi perkalian dan pembagian bilangan cacah sampai 100',
+                        'Menentukan nilai yang belum diketahui dalam kalimat matematika berkaitan dengan penjumlahan dan pengurangan',
+                        'Mengukur panjang dan berat benda menggunakan satuan baku (cm, m, gram, kg)'
+                    ],
+                    ipas: [
+                        'Mengenali keragaman hewan di sekitar dan membandingkan bagian tubuh serta fungsinya',
+                        'Mendeskripsikan siklus hidup beberapa jenis makhluk hidup serta upaya pelestariannya',
+                        'Mengidentifikasi komponen biotik dan abiotik dalam suatu ekosistem serta perannya',
+                        'Mengidentifikasi berbagai bentuk energi dan sumber energi yang ada di lingkungan sekitar',
+                        'Menjelaskan cara menghemat energi dalam kehidupan sehari-hari'
+                    ],
+                    pjok: [
+                        'Mempraktikkan variasi dan kombinasi pola gerak dasar lokomotor dalam berbagai permainan',
+                        'Mempraktikkan variasi dan kombinasi pola gerak dasar non-lokomotor dengan koordinasi yang baik',
+                        'Mempraktikkan variasi dan kombinasi pola gerak dasar manipulatif dalam permainan bola',
+                        'Mempraktikkan aktivitas latihan kebugaran jasmani untuk kekuatan dan daya tahan tubuh'
+                    ],
+                    seni: [
+                        'Mengeksplorasi garis, bentuk, warna, dan tekstur dalam karya dua dimensi',
+                        'Membuat gambar cerita bertema lingkungan sekitar dengan komposisi warna yang harmonis',
+                        'Mengenal dan membuat karya dekoratif menggunakan motif hias nusantara sederhana'
+                    ],
+                    bing: [
+                        'Mengidentifikasi dan menyebutkan kosakata makanan dan minuman kesukaan dalam bahasa Inggris',
+                        'Mengungkapkan makanan dan minuman yang disukai (like) dan tidak disukai (dislike)',
+                        'Menyebutkan kosakata waktu makan (breakfast, lunch, dinner) dan aktivitas sehari-hari',
+                        'Membuat kalimat sederhana tentang hobi dan kegiatan yang sering dilakukan'
+                    ],
+                    adab: [
+                        'Menjelaskan pentingnya berbakti kepada orang tua serta menceritakan contoh perilakunya dalam kehidupan sehari-hari',
+                        'Menghafalkan dan membaca doa untuk orang tua serta mempraktikkan sikap hormat dan patuh di rumah dan sekolah',
+                        'Mengetahui dan memahami pengertian adab terhadap guru serta menunjukkan perilaku adab yang baik di dalam maupun di luar kelas',
+                        'Menunjukkan rasa hormat, sopan santun, dan tanggung jawab terhadap guru sebagai bagian dari karakter yang baik'
+                    ],
+                    bbanjar: [
+                        'Memahami letak Kabupaten Hulu Sungai Tengah, menyebutkan kecamatannya, dan menceritakan hal menarik di daerahnya',
+                        'Memahami informasi tentang buah kasturi, menceritakan kembali, dan mengambil makna dari kisah buah kasturi',
+                        'Mengetahui sejarah kain sasirangan, mengenal berbagai polanya, serta membuat gambar motif sasirangan'
+                    ]
+                },
+                '2 (Genap)': {
+                    bbanjar: [
+                        'Memahami informasi tokoh, menceritakan kembali, dan mengambil makna dari kisah Wisata Lok Laga',
+                        'Memahami informasi, mempraktikkan, dan mengambil makna dari permainan rakyat bamainan balugu',
+                        'Mengetahui informasi makanan khas Hulu Sungai Tengah "Pakasam" beserta bahan dan urutan langkah pembuatannya'
+                    ]
+                }
+            },
+            'Kelas 4 / Fase B': {
+                '1 (Ganjil)': {
+                    pai: [
+                        'Membaca, menghafal, dan menjelaskan pesan pokok Q.S. Al-Hujurat ayat 13 tentang keragaman',
+                        'Memahami arti Asmaul Husna Al-Malik, Al-\'Aziz, Al-Quddus, As-Salam, dan Al-Mu\'min',
+                        'Menunjukkan sikap toleransi dan saling menghargai dalam keragaman agama serta budaya',
+                        'Memahami tanda-tanda usia balig menurut ilmu fikih dan ilmu biologi beserta kewajibannya',
+                        'Menceritakan kisah hijrah Nabi Muhammad saw. ke Madinah dan meneladani perjuangannya'
+                    ],
+                    pkn: [
+                        'Mengidentifikasi makna sila-sila Pancasila serta penerapannya dalam kehidupan bermasyarakat',
+                        'Mengenal karakter para perumus Pancasila dan meneladani sikap kebersamaan dalam musyawarah',
+                        'Mengidentifikasi aturan tertulis dan tidak tertulis di lingkungan masyarakat beserta sanksinya',
+                        'Melaksanakan hak dan kewajiban secara seimbang di lingkungan rumah, sekolah, dan masyarakat'
+                    ],
+                    bind: [
+                        'Memahami permasalahan tokoh dalam cerita dan membedakan kalimat transitif serta intransitif',
+                        'Mengenali kata-kata homonim, awalan me-, dan menggunakan kamus untuk mencari arti kata',
+                        'Menulis teks argumentasi dan teks deskripsi dengan struktur paragraf yang padu',
+                        'Melakukan wawancara sederhana dan melaporkan hasilnya secara lisan maupun tertulis'
+                    ],
+                    mtk: [
+                        'Membaca, menulis, membandingkan, dan mengurutkan bilangan cacah sampai dengan 10.000',
+                        'Menyelesaikan operasi hitung penjumlahan, pengurangan, perkalian, dan pembagian bilangan cacah',
+                        'Mengenali, membandingkan, dan mengurutkan pecahan dengan pembilang satu dan penyebut sama',
+                        'Mengubah pecahan biasa ke bentuk desimal dan persen serta sebaliknya',
+                        'Mengidentifikasi dan melanjutkan pola gambar maupun pola bilangan membesar dan mengecil'
+                    ],
+                    ipas: [
+                        'Mengidentifikasi bagian tubuh tumbuhan beserta fungsinya dan memahami proses fotosintesis',
+                        'Mendeskripsikan perkembangbiakan tumbuhan dan cara penyebaran bijinya',
+                        'Mengenali wujud zat (padat, cair, gas) serta menganalisis perubahan wujud zat akibat kalor',
+                        'Mengidentifikasi berbagai macam gaya (otot, gesek, magnet, gravitasi) dan pengaruhnya terhadap benda',
+                        'Menjelaskan perubahan bentuk energi dan pemanfaatannya dalam kehidupan sehari-hari'
+                    ],
+                    pjok: [
+                        'Mempraktikkan variasi dan kombinasi gerak dasar dalam permainan invasi (sepak bola/bola tangan)',
+                        'Mempraktikkan variasi dan kombinasi gerak dasar dalam permainan net (bola voli mini/bulu tangkis)',
+                        'Mempraktikkan variasi dan kombinasi gerak dasar dalam permainan lapangan (kasti/rounders)',
+                        'Mempraktikkan variasi gerak dasar lokomotor dan non-lokomotor pada seni bela diri pencak silat'
+                    ],
+                    seni: [
+                        'Menggambar sketsa rumah atau lingkungan sekitar dengan memperhatikan perspektif sederhana',
+                        'Mengolah sampah plastik menjadi karya seni kriya tiga dimensi yang bermanfaat',
+                        'Mengenal dan membuat karya seni tekstur dari berbagai bahan alam maupun buatan',
+                        'Membuat karya seni kolase atau mozaik bertema flora dan fauna'
+                    ],
+                    bing: [
+                        'Mengekspresikan aktivitas yang sedang dilakukan menggunakan pola kalimat Present Continuous Tense',
+                        'Mengidentifikasi dan menyebutkan angka 50 sampai 100 dalam bahasa Inggris',
+                        'Mengidentifikasi ruangan-ruangan di dalam rumah beserta benda-benda yang ada di dalamnya',
+                        'Menggunakan preposisi tempat (in, on, under, beside, behind) untuk mendeskripsikan letak benda'
+                    ],
+                    adab: [
+                        'Mengenal, menyebutkan adab-adab, dan membiasakan adab ketika berdoa dalam kehidupan sehari-hari',
+                        'Menghafalkan dan membaca doa harian dengan adab yang baik',
+                        'Mengetahui dan memahami adab masuk masjid, adab di dalam masjid, dan adab keluar masjid',
+                        'Menerapkan adab-adab ketika berada di masjid dalam kehidupan sehari-hari'
+                    ],
+                    bbanjar: [
+                        'Memahami dan menceritakan kembali kisah tokoh "Wali Katum"',
+                        'Memahami tradisi "Bamaulidan" serta mengambil makna yang terkandung di dalamnya',
+                        'Mengenal dan menyanyikan lagu daerah Banjar "Pambatangan"',
+                        'Memahami cerita rakyat "Radin Pangantin", menceritakan kembali, dan mengambil maknanya',
+                        'Mengenal bahan dan alat membuat makanan khas Barabai "Wadai Lam" serta cara pembuatannya'
+                    ]
+                },
+                '2 (Genap)': {
+                    bbanjar: [
+                        'Memahami dan menceritakan kembali kisah Pahlawan Perintis Kemerdekaan "H. M. Nawawi Arief"',
+                        'Memahami cara dan terampil melakukan permainan rakyat "Tali Ulai"',
+                        'Memahami cara membuat hatap rumbia serta membuatnya dari bahan alternatif',
+                        'Mengetahui kosakata umum bahasa Banjar dan terampil menggunakannya dalam percakapan sehari-hari',
+                        'Mengenal dan menuliskan pantun dalam sastra Banjar'
+                    ]
+                }
+            },
+            'Kelas 5 / Fase C': {
+                '1 (Ganjil)': {
+                    pai: [
+                        'Membaca, menghafal, dan menjelaskan pesan pokok Q.S. Al-Ma\'un tentang menyayangi anak yatim dan fakir miskin',
+                        'Memahami makna Asmaul Husna Al-Qawiyyu, Al-Qayyum, Al-Muhyi, Al-Mumit, dan Al-Ba\'is',
+                        'Menunjukkan perilaku saling menghargai, hidup damai, dan peduli terhadap sesama manusia',
+                        'Memahami ketentuan zakat fitrah, infak, sedekah, dan hadiah beserta hikmahnya',
+                        'Menceritakan kisah peristiwa Fathu Makkah dan Haji Wada serta meneladani sifat pemaaf Rasulullah saw.'
+                    ],
+                    pkn: [
+                        'Menjelaskan kronologi sejarah kelahiran Pancasila dan meneladani sikap para tokoh perumusnya',
+                        'Menerapkan nilai-nilai Pancasila sebagai dasar negara dan pandangan hidup di lingkungan sekitar',
+                        'Mengidentifikasi macam-macam norma yang berlaku di masyarakat beserta manfaat mematuhinya',
+                        'Mempraktikkan musyawarah untuk mufakat dalam menyelesaikan masalah bersama'
+                    ],
+                    bind: [
+                        'Menganalisis informasi dari teks deskripsi serta menggunakan kata sifat, sinonim, dan antonim dengan tepat',
+                        'Mengidentifikasi unsur intrinsik cerita, majas, serta membedakan kalimat langsung dan tidak langsung',
+                        'Memahami struktur teks prosedur dan menulis teks prosedur sederhana secara runtut',
+                        'Menemukan ide pokok dari teks wawancara dan menuliskan laporan hasil wawancara'
+                    ],
+                    mtk: [
+                        'Membaca, menulis, menentukan nilai tempat, membandingkan, dan mengurutkan bilangan cacah sampai 100.000',
+                        'Menyelesaikan masalah yang berkaitan dengan Kelipatan Persekutuan Terkecil (KPK) dan Faktor Persekutuan Terbesar (FPB)',
+                        'Melakukan operasi penjumlahan dan pengurangan berbagai bentuk pecahan',
+                        'Menghitung keliling berbagai bangun datar (segitiga, segiempat, segi banyak) serta gabungannya',
+                        'Menghitung luas daerah berbagai bangun datar (segitiga dan segiempat) dalam masalah kontekstual'
+                    ],
+                    ipas: [
+                        'Menjelaskan sifat-sifat cahaya dan bunyi serta keterkaitannya dengan fungsi indra penglihatan dan pendengaran',
+                        'Menganalisis hubungan antarmakhluk hidup dalam jaring-jaring makanan dan menjaga keseimbangan ekosistem',
+                        'Mendeskripsikan sifat magnet, cara membuat magnet, serta pemanfaatan energi listrik dalam kehidupan',
+                        'Mengidentifikasi struktur lapisan bumi (litosfer, hidrosfer, atmosfer) dan perubahan permukaan bumi'
+                    ],
+                    pjok: [
+                        'Mempraktikkan kombinasi pola gerak dasar dalam permainan invasi (sepak bola, bola basket, bola tangan)',
+                        'Mempraktikkan kombinasi pola gerak dasar dalam permainan net (bola voli, bulu tangkis)',
+                        'Mempraktikkan kombinasi pola gerak dasar dalam permainan lapangan (kasti, rounders)',
+                        'Mempraktikkan variasi dan kombinasi gerak dasar pada aktivitas bela diri pencak silat'
+                    ],
+                    seni: [
+                        'Mengenal dan menerapkan prinsip ritme (pengulangan) serta keseimbangan dalam karya gambar',
+                        'Membuat karya seni kriya makrame sederhana menggunakan berbagai jenis simpul dasar',
+                        'Mengenal dan membuat karya seni anyaman sederhana menggunakan bahan kertas atau bahan alam',
+                        'Membuat karya seni rupa dari bahan daur ulang sebagai bentuk kepedulian lingkungan'
+                    ],
+                    bing: [
+                        'Mengidentifikasi kosakata rasa makanan dan minuman (sweet, sour, salty, bitter, spicy)',
+                        'Menggunakan satuan hitung makanan dan minuman (a glass of, a bowl of, a slice of, a cup of)',
+                        'Menanyakan dan menyebutkan harga makanan atau barang menggunakan angka ribuan dalam bahasa Inggris',
+                        'Mengidentifikasi jenis-jenis keluhan kesehatan umum dan memberikan saran sederhana'
+                    ],
+                    adab: [
+                        'Memahami konsep dan pentingnya adab berkendaraan serta memberikan contohnya',
+                        'Mempraktikkan adab-adab dalam berkendaraan dalam kehidupan sehari-hari',
+                        'Menjelaskan pengertian berbelanja secara sederhana dan menyebutkan adab berbelanja menurut Islam (jujur, santun, hemat, memilih barang halal)',
+                        'Menceritakan kisah teladan tentang kejujuran dalam jual beli'
+                    ],
+                    bbanjar: [
+                        'Memahami, menceritakan kembali, dan mengambil makna dari kisah "Pirukat lawan Katumbar"',
+                        'Mengenal kue tradisional khas Hulu Sungai Tengah serta alat, bahan, dan cara membuat wadai "Bingka Barandam"',
+                        'Mengerti informasi, mempraktikkan, dan mengambil pelajaran melalui permainan rakyat "Bahasinan"',
+                        'Mengerti informasi, menceritakan kembali, dan mengambil pelajaran tentang Masigit Al-A\'la Desa Jatuh',
+                        'Mengerti informasi dan mengambil pelajaran dari lagu daerah "Barabai Barasih"'
+                    ]
+                },
+                '2 (Genap)': {
+                    bbanjar: [
+                        'Memahami informasi, menceritakan kembali, dan mengambil makna tentang wisata "Guha Limbuhang"',
+                        'Memahami informasi, menceritakan kembali, dan mengambil makna tentang tradisi "Bubur Asyura"',
+                        'Memahami informasi, mempraktikkan gerakan, dan mengambil manfaat seni bela diri "Bakuntau"',
+                        'Memahami informasi dan menceritakan kembali permainan rakyat "Balalasaman"',
+                        'Mengerti informasi, menceritakan kembali, dan mengambil pelajaran tentang tokoh "H. Damanhuri"'
+                    ]
+                }
+            },
+            'Kelas 6 / Fase C': {
+                '1 (Ganjil)': {
+                    pai: [
+                        'Membaca, menghafal, dan menjelaskan pesan pokok Q.S. Ad-Duha serta hadis keutamaan memberi',
+                        'Memahami arti Asmaul Husna Al-Gaffar, Al-\'Afuw, Al-Wahid, dan As-Samad dalam keseharian',
+                        'Memahami makna sikap saling memaafkan dan konsep halal-haram dalam ajaran Islam',
+                        'Meneladani kisah dan jasa-jasa Khulafaurrasyidin (Abu Bakar Ash-Shiddiq dan Umar bin Khattab)'
+                    ],
+                    pkn: [
+                        'Menjelaskan keterkaitan sila-sila dalam Pancasila sebagai satu kesatuan yang utuh beserta maknanya',
+                        'Menguraikan makna Pancasila sebagai dasar negara, pandangan hidup, dan ideologi bangsa',
+                        'Membudayakan pengamalan nilai-nilai Pancasila dalam kehidupan sehari-hari',
+                        'Mengidentifikasi norma, hak, dan kewajiban warga negara serta mempraktikkan musyawarah secara bertanggung jawab'
+                    ],
+                    bind: [
+                        'Mengidentifikasi unsur intrinsik cerpen serta menemukan informasi tersurat dan tersirat dalam teks',
+                        'Mengenali ragam surat resmi dan pribadi, mengisi formulir, serta menulis surel dengan kaidah yang tepat',
+                        'Menemukan ide pokok artikel, melakukan wawancara, dan menulis laporan wawancara dengan kalimat efektif',
+                        'Merancang poster/brosur, membedakan fakta dan opini, serta menganalisis informasi dari grafik dan infografik'
+                    ],
+                    mtk: [
+                        'Menghitung hasil perkalian bilangan asli dengan pecahan dan pecahan dengan bilangan asli',
+                        'Menghitung hasil pembagian pecahan dengan bilangan asli dan bilangan asli dengan pecahan',
+                        'Mengubah pecahan menjadi bilangan desimal serta membandingkan dan mengurutkan bilangan desimal',
+                        'Memahami konsep rasio, menentukan kesamaan rasio, dan menyelesaikan masalah rasio dalam kehidupan sehari-hari'
+                    ],
+                    ipas: [
+                        'Mengidentifikasi organ sistem gerak (rangka, sendi, otot), sistem saraf, dan cara menjaga kesehatannya',
+                        'Menjelaskan sejarah kedatangan bangsa asing, perlawanan daerah, dan peristiwa sekitar proklamasi kemerdekaan',
+                        'Mengidentifikasi pembagian wilayah enam benua dan menganalisis pemanfaatan kondisi geografis negara-negara di dunia',
+                        'Menjelaskan bentuk interaksi antarnegara sebagai dampak globalisasi dan pengaruhnya bagi Indonesia'
+                    ],
+                    pjok: [
+                        'Mempraktikkan modifikasi pola gerak dasar dalam permainan invasi, permainan net, dan permainan lapangan',
+                        'Mempraktikkan variasi dan kombinasi pola gerak dasar pada aktivitas bela diri pencak silat',
+                        'Mempraktikkan gerak dominan senam lantai serta menerapkan konsep kebugaran jasmani dan hidup sehat'
+                    ],
+                    seni: [
+                        'Membandingkan unsur seni rupa dan menerapkan prinsip keseimbangan simetris maupun asimetris dalam gambar',
+                        'Mengidentifikasi jenis-jenis ikatan dan simpul sederhana dalam karya seni kriya',
+                        'Membuat karya seni makrame dan anyaman sederhana dengan variasi motif dan teknik dasar'
+                    ],
+                    bing: [
+                        'Menggunakan kosakata kata kerja bentuk lampau (past verbs) untuk menceritakan aktivitas yang telah dilakukan',
+                        'Menggunakan keterangan waktu lampau dan kata kerja bantu was/were dalam kalimat Simple Past Tense',
+                        'Membuat dan menjawab pertanyaan sederhana mengenai kegiatan di masa lampau'
+                    ],
+                    adab: [
+                        'Mensyukuri nikmat Allah SWT dalam berbagai bentuk serta mengidentifikasi cara menggunakan nikmat dengan bijak',
+                        'Menjelaskan pentingnya berbagi nikmat dengan sesama serta menghindari sikap sombong dan kufur nikmat',
+                        'Menjelaskan pengertian musibah serta mengidentifikasi hikmah yang terkandung dalam musibah',
+                        'Menjelaskan pengertian sabar dan tawakal serta menyebutkan contoh sikap sabar dan tawakal dalam menghadapi musibah',
+                        'Menyebutkan doa-doa dan zikir yang dianjurkan saat menghadapi ujian dan musibah'
+                    ],
+                    bbanjar: [
+                        'Mengenal wadai apam barabai',
+                        'Mengenal dan mengetahui bahan dan alat untuk membuat apam barabai',
+                        'Membuat wadai apam barabai',
+                        'Mamahami infurmasi matan adat budaya wan taradisi kita Urang Hulu Sungai Tengah nang kaya "Baarak Kapala NAGA, Mamuang wan Mamuat Tihang"',
+                        'Mangisahakan baasa infurmasi sahibar "Baarak Kapala NAGA wan Mamuat Tihang"',
+                        'Maambil palajaran hidup atawa I\'tibar matan taradisi wan adat budaya "Baarak Kapala NAGA wan Mamuat Tihang nang ada di Kabupaten Hulu Sungai Tengah"',
+                        'Memahami informasi tentang Wisata Manggasang'
+                    ]
+                }
+            }
+        };
+
+        const BASE_SUBJECT_CATALOG = [
+            { id: 'pai', name: 'Pendidikan Agama Islam dan Budi Pekerti', short: 'PABP' },
+            { id: 'pkn', name: 'Pendidikan Pancasila', short: 'Pancasila' },
+            { id: 'bind', name: 'Bahasa Indonesia', short: 'B. Indo' },
+            { id: 'mtk', name: 'Matematika', short: 'MTK' },
+            { id: 'ipas', name: 'Ilmu Pengetahuan Alam dan Sosial (IPAS)', short: 'IPAS' },
+            { id: 'pjok', name: 'Pendidikan Jasmani, Olahraga, dan Kesehatan', short: 'PJOK' },
+            { id: 'seni', name: 'Seni dan Budaya (Seni Rupa)', short: 'Seni Rupa' },
+            { id: 'bing', name: 'Bahasa Inggris', short: 'B. Inggris' },
+            { id: 'adab', name: 'Pendidikan Adab Sopan Santun', short: 'Adab' },
+            { id: 'bbanjar', name: 'Budaya dan Bahasa Banjar', short: 'B. Banjar' }
+        ];
+
+        function getTPsForSubject(classPhase, semester, subId) {
+            const baseKey = resolveBaseGradeKey(classPhase);
+            const classObj = CURRICULUM_TP_BANK[baseKey] || CURRICULUM_TP_BANK['Kelas 3 / Fase B'];
+            const semKey = (semester && semester.includes('2')) ? '2 (Genap)' : '1 (Ganjil)';
+            if (classObj[semKey] && Array.isArray(classObj[semKey][subId]) && classObj[semKey][subId].length > 0) {
+                return [...classObj[semKey][subId]];
+            }
+            if (classObj['1 (Ganjil)'] && Array.isArray(classObj['1 (Ganjil)'][subId]) && classObj['1 (Ganjil)'][subId].length > 0) {
+                return [...classObj['1 (Ganjil)'][subId]];
+            }
+            const fallbackClass = CURRICULUM_TP_BANK['Kelas 3 / Fase B']['1 (Ganjil)'];
+            return fallbackClass[subId] ? [...fallbackClass[subId]] : ['Memahami materi pembelajaran dengan baik'];
+        }
+
+        function buildSubjectsForClass(classPhase, semester = '1 (Ganjil)') {
+            const isFaseA = classPhase.includes('Kelas 1') || classPhase.includes('Kelas 2');
+            const filteredCatalog = isFaseA
+                ? BASE_SUBJECT_CATALOG.filter(s => s.id !== 'ipas' && s.id !== 'bing')
+                : BASE_SUBJECT_CATALOG;
+
+            return filteredCatalog.map(sub => {
+                const tpList = getTPsForSubject(classPhase, semester, sub.id);
+                return {
+                    id: sub.id,
+                    name: sub.name,
+                    short: sub.short,
+                    tpList: tpList,
+                    tpSummary: tpList[0] || ''
+                };
+            });
+        }
+
+        const DEFAULT_SUBJECTS = buildSubjectsForClass('Kelas 3 / Fase B', '1 (Ganjil)');
+
+        const SCHOOL_ROSTER_BY_CLASS = {
+            'Kelas 1 / Fase A': [
+                { nisn: '3209159743', nis: '2565', name: 'Abidzar Nursyadiq Yusra', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 25/07/2020' },
+                { nisn: '3205152810', nis: '2568', name: 'Ahmad Dzulhilmi', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 06/11/2020' },
+                { nisn: '3183431338', nis: '2561', name: 'Dinda Muslimah', gender: 'Perempuan', birthInfo: 'Kabupaten Hulu Sungai Tengah, 22/11/2018' },
+                { nisn: '3209283074', nis: '2567', name: 'Hairul', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 28/10/2020' },
+                { nisn: '3205184324', nis: '2553', name: 'Hanifah Marwah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 14/01/2020' },
+                { nisn: '3200026840', nis: '2554', name: 'Hayatun Nafisah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 30/05/2020' },
+                { nisn: '3195819393', nis: '2551', name: 'Mahmudah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 29/08/2019' },
+                { nisn: '3206051161', nis: '2562', name: 'Muhaimah Afifah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 23/10/2020' },
+                { nisn: '3209240715', nis: '2552', name: 'Muhammad Al Faris', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Utara, 05/04/2020' },
+                { nisn: '3201989550', nis: '2563', name: 'Muhammad An-Nafi', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 22/04/2020' },
+                { nisn: '3209434012', nis: '2566', name: 'Muhammad Junatan', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 22/06/2020' },
+                { nisn: '3199024343', nis: '2573', name: 'Muhammad Naza', gender: 'Laki-laki', birthInfo: 'Kabupaten Hulu Sungai Tengah, 22/07/2019' },
+                { nisn: '3201258642', nis: '2571', name: 'Muhammad Rayhan', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 17/02/2020' },
+                { nisn: '3195553164', nis: '2572', name: 'Muhammad Rayhan Al Farizi', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Utara, 24/09/2019' },
+                { nisn: '3206307469', nis: '2557', name: 'Muhammad Sauki', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 12/04/2020' },
+                { nisn: '3201471586', nis: '2564', name: 'Muhammad Thaib', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Selatan, 29/10/2020' },
+                { nisn: '3198991189', nis: '2556', name: 'Muhammad Yusuf', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Utara, 29/11/2019' },
+                { nisn: '3200956548', nis: '2550', name: 'Nur Safa', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 29/05/2020' },
+                { nisn: '3201061153', nis: '2558', name: 'Raffy Ahmad', gender: 'Laki-laki', birthInfo: 'Kabupaten Hulu Sungai Tengah, 24/03/2020' },
+                { nisn: '3202577203', nis: '2559', name: 'Raisa Aqila', gender: 'Perempuan', birthInfo: 'Tanah Bumbu, 26/12/2020' },
+                { nisn: '3199136070', nis: '2570', name: 'Sahliah Ulfah', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 15/09/2019' },
+                { nisn: '3201437983', nis: '2555', name: 'SITI SYARAH', gender: 'Perempuan', birthInfo: 'Hulu Sungai Utara, 31/03/2020' },
+                { nisn: '3198685113', nis: '2560', name: 'SYAHLAA NURIL MADEENA', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 01/07/2019' },
+                { nisn: '3206385011', nis: '2569', name: 'Zafira', gender: 'Perempuan', birthInfo: 'Sapala, 16/06/2020' }
+            ],
+            'Kelas 2 A / Fase A': [
+                { nisn: '3197035623', nis: '2524', name: 'Adila Rahma', gender: 'Perempuan', birthInfo: 'Amuntai, 11/07/2018' },
+                { nisn: '3181545371', nis: '2521', name: 'Ahmad Maulana', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 08/01/2018' },
+                { nisn: '3181928435', nis: '2513', name: 'Ahmad Sya\'bani', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 23/05/2018' },
+                { nisn: '3193796011', nis: '2525', name: 'Aliya Putri', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 15/02/2019' },
+                { nisn: '3199189510', nis: '2514', name: 'Anisa Humairah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 25/09/2019' },
+                { nisn: '3187569856', nis: '2542', name: 'Anisa Putri', gender: 'Perempuan', birthInfo: 'Hulu Sungai Utara, 03/09/2019' },
+                { nisn: '3195981662', nis: '2511', name: 'Aqila Rafanda Azkadina', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 13/03/2019' },
+                { nisn: '3193314827', nis: '2511', name: 'Ar Rahma', gender: 'Perempuan', birthInfo: 'Kabupaten Hulu Sungai Tengah, 03/08/2017' },
+                { nisn: '3191353693', nis: '2526', name: 'Assyifa Inayah', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 15/07/2019' },
+                { nisn: '3199267734', nis: '2535', name: 'AULIYA RAHMAH', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 14/04/2019' },
+                { nisn: '3173768505', nis: '2529', name: 'Azzahra Shofia', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 07/05/2018' },
+                { nisn: '3199060001', nis: '2513', name: 'Hafizhan Rafa Hairiy', gender: 'Laki-laki', birthInfo: 'Balangan, 08/02/2019' },
+                { nisn: '3181261501', nis: '2537', name: 'KHAIRUNNISA', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 06/05/2018' },
+                { nisn: '3183984946', nis: '2534', name: 'Laisa Bunga Anggaraini', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 02/02/2020' },
+                { nisn: '3193911229', nis: '2497', name: 'MUHAMMAD ABDUL RAHMAN', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 24/05/2018' },
+                { nisn: '3182109190', nis: '2520', name: 'Muhammad Abizar', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 17/12/2018' },
+                { nisn: '3198045522', nis: '2534', name: 'Muhammad Al Ghajali', gender: 'Laki-laki', birthInfo: 'Danau Ceramin, 16/01/2019' }
+            ],
+            'Kelas 2 B / Fase A': [
+                { nisn: '3199307377', nis: '2540', name: 'Muhammad Arfan', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 06/08/2019' },
+                { nisn: '3184955329', nis: '2536', name: 'Muhammad Faisal', gender: 'Laki-laki', birthInfo: 'Kabupaten Hulu Sungai Tengah, 11/10/2019' },
+                { nisn: '3184864169', nis: '2542', name: 'Muhammad Jonata', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 04/09/2019' },
+                { nisn: '3198839817', nis: '2524', name: 'Muhammad Padli', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 11/08/2019' },
+                { nisn: '3186467908', nis: '2416', name: 'Muhammad Rizky Aditya', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 30/09/2018' },
+                { nisn: '3197525833', nis: '2520', name: 'Muhammad Yasin', gender: 'Laki-laki', birthInfo: 'KABUPATEN HULU SUNGAI TENGAH, 09/05/2018' },
+                { nisn: '3188479528', nis: '2514', name: 'Muhammad Zainal Abhidin', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 02/12/2018' },
+                { nisn: '3180939024', nis: '2416', name: 'Nabila Bilqis', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 30/08/2019' },
+                { nisn: '3207095822', nis: '2527', name: 'Nadira Azzahra', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 28/02/2018' },
+                { nisn: '3184539346', nis: '2537', name: 'Nayla Humaira', gender: 'Perempuan', birthInfo: 'Kabupaten Hulu Sungai Tengah, 06/04/2018' },
+                { nisn: '3202975087', nis: '2527', name: 'Nur Syifa Qaila Yogi', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 11/05/2019' },
+                { nisn: '3186346836', nis: '2525', name: 'Raihanah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 28/11/2018' },
+                { nisn: '3200778280', nis: '2543', name: 'SINA', gender: 'Perempuan', birthInfo: 'Hulu sungai tengah, 01/01/2020' },
+                { nisn: '3182029546', nis: '2521', name: 'Syarefa Iswara Aira', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 09/12/2018' },
+                { nisn: '3191072421', nis: '2543', name: 'Yuna Oktapia', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 11/03/2020' },
+                { nisn: '3197442648', nis: '2529', name: 'Yunus', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 15/07/2019' }
+            ],
+            'Kelas 3 / Fase B': [
+                { nisn: '3180173892', nis: '2490', name: 'ADILA ANNISAH', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 30/07/2018' },
+                { nisn: '3174755547', nis: '2478', name: 'Ahmad Fadillah Arsyad', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 11/07/2017' },
+                { nisn: '3178137297', nis: '2484', name: 'Annisa Nur Rahmah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 14/12/2017' },
+                { nisn: '3176159561', nis: '2500', name: 'AQILA PUTRI OKTAVIANI', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 09/10/2017' },
+                { nisn: '3184824044', nis: '2480', name: 'Atika Zahra', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 03/04/2018' },
+                { nisn: '3187593321', nis: '2492', name: 'Bihan', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 15/01/2018' },
+                { nisn: '3175855921', nis: '2456', name: 'Fauziah Aulia Putri', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 18/09/2017' },
+                { nisn: '3186757665', nis: '2498', name: 'HANA AFIFAH', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 10/08/2018' },
+                { nisn: '3177930249', nis: '2482', name: 'Mariatul', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 16/12/2017' },
+                { nisn: '3182295817', nis: '2481', name: 'Muhammad Bakhit', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 02/06/2018' },
+                { nisn: '3169589477', nis: '2495', name: 'MUHAMMAD BUSYAIRI', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 28/05/2016' },
+                { nisn: '3183878908', nis: '2483', name: 'Muhammad Fariz', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Utara, 02/10/2018' },
+                { nisn: '3189977539', nis: '2489', name: 'Muhammad Gazali', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 04/12/2018' },
+                { nisn: '3175858030', nis: '2491', name: 'MUHAMMAD GHAISAN AHNAF', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 17/06/2017' },
+                { nisn: '3189508738', nis: '2485', name: 'Muhammad Ramadhani', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 17/05/2018' },
+                { nisn: '3175512213', nis: '2449', name: 'MUHAMMAD RIVA\'IE', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 14/06/2017' },
+                { nisn: '3173751871', nis: '2496', name: 'MUHAMMAD SAIDILAH', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 16/06/2017' },
+                { nisn: '3184006795', nis: '2477', name: 'MUHAMMAD UMAR', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 26/07/2018' },
+                { nisn: '3182375413', nis: '2502', name: 'MUHAMMAD WASHIL', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 06/08/2018' },
+                { nisn: '3179444372', nis: '2499', name: 'Muhammad Zaki', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 10/10/2017' },
+                { nisn: '3174937913', nis: '2549', name: 'Naida Ulfa', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 09/10/2017' },
+                { nisn: '3161493671', nis: '2501', name: 'PUTRI RIYANA', gender: 'Perempuan', birthInfo: 'HULU SUNGAI SELATAN, 20/03/2016' },
+                { nisn: '3189765701', nis: '2487', name: 'RAHMAWATI', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 24/05/2018' },
+                { nisn: '3179635692', nis: '2455', name: 'SADIAH HUMAIRA', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 21/03/2017' },
+                { nisn: '3182323896', nis: '2486', name: 'SITI RAHBIYATI', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 08/05/2018' },
+                { nisn: '3184724143', nis: '2493', name: 'Sofia', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 26/11/2018' },
+                { nisn: '3184960238', nis: '2476', name: 'Yumna Safitri', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 27/03/2018' }
+            ],
+            'Kelas 4 A / Fase B': [
+                { nisn: '3163673590', nis: '2476', name: 'Bahrul Ilmi', gender: 'Laki-laki', birthInfo: 'Sungai Buluh, 24/12/2016' },
+                { nisn: '3160836074', nis: '2546', name: 'Hermawati Syahputri Tampubolon', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 08/07/2016' },
+                { nisn: '3172781303', nis: '2451', name: 'Hilyatul Auliya', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 10/07/2017' },
+                { nisn: '3170909511', nis: '2446', name: 'MUHAMMAD ABDUL RIJAL', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 02/02/2017' },
+                { nisn: '3161394227', nis: '2437', name: 'Muhammad Akmal Yakin', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 16/06/2016' },
+                { nisn: '3174056765', nis: '2460', name: 'MUHAMMAD AL TAJALI', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 02/06/2017' },
+                { nisn: '3159352999', nis: '2421', name: 'MUHAMMAD DANIEL', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 20/12/2015' },
+                { nisn: '3169318011', nis: '2469', name: 'Muhammad Hamizan', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 27/12/2016' },
+                { nisn: '3166753595', nis: '2457', name: 'MUHAMMAD HENDRA', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 24/11/2016' },
+                { nisn: '3173083306', nis: '2454', name: 'Muhammad Hifni Abdillah', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 26/09/2017' },
+                { nisn: '3150900580', nis: '2418', name: 'MUHAMMAD PAISAL', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 25/08/2015' },
+                { nisn: '3171117038', nis: '2444', name: 'Muliyadi', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 14/08/2017' },
+                { nisn: '3172772781', nis: '2451', name: 'Naisyla', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 05/09/2017' },
+                { nisn: '3177400723', nis: '2472', name: 'Nurul Askiya', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 22/01/2017' },
+                { nisn: '3148466245', nis: '2388', name: 'Raehana Fitria', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 10/04/2016' },
+                { nisn: '3178700418', nis: '2471', name: 'Ranisa Maulida', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 20/10/2017' },
+                { nisn: '3161752505', nis: '2461', name: 'SAFANA PRAMUDIYA', gender: 'Perempuan', birthInfo: 'LAMONGAN, 15/06/2016' },
+                { nisn: '3160261680', nis: '2466', name: 'Saripah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 17/10/2016' },
+                { nisn: '3171733286', nis: '2446', name: 'Siti Agifa Nayra', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 26/08/2017' }
+            ],
+            'Kelas 4 B / Fase B': [
+                { nisn: '3177635064', nis: '2444', name: 'AYATUL HUSNA', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 19/05/2017' },
+                { nisn: '3173606046', nis: '2457', name: 'Azizah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 24/06/2017' },
+                { nisn: '3144187405', nis: '2402', name: 'Hardi', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 07/09/2014' },
+                { nisn: '3170823456', nis: '2465', name: 'Humairah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 14/06/2017' },
+                { nisn: '3155810632', nis: '2475', name: 'ILIYANA ZAHRA', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 28/07/2015' },
+                { nisn: '3175966153', nis: '2468', name: 'Khairun Nisa', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 24/02/2017' },
+                { nisn: '3177279919', nis: '2462', name: 'Khayrannor Saputra', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 10/07/2017' },
+                { nisn: '3156814604', nis: '2465', name: 'MUHAMMAD', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 15/07/2015' },
+                { nisn: '3178171840', nis: '2453', name: 'MUHAMMAD FAISAL', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 06/02/2017' },
+                { nisn: '3170950105', nis: '2448', name: 'MUHAMMAD FARIZ AULIA', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 07/02/2017' },
+                { nisn: '0145832394', nis: '2369', name: 'MUHAMMAD FAUZAN AZIMA', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 28/06/2014' },
+                { nisn: '3159276127', nis: '2461', name: 'Muhammad Irwan', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 21/08/2015' },
+                { nisn: '3162552659', nis: '2470', name: 'Muhammad Pikri', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 25/05/2016' },
+                { nisn: '3179882264', nis: '2474', name: 'Muhammad Ridwan', gender: 'Laki-laki', birthInfo: 'Tanah Bumbu, 22/10/2017' },
+                { nisn: '3174122911', nis: '2449', name: 'Noor Azizah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 17/06/2017' },
+                { nisn: '3179234108', nis: '2458', name: 'Nur Afiza', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 15/06/2017' },
+                { nisn: '3164227235', nis: '2575', name: 'NUR TISYA MAULIDA', gender: 'Perempuan', birthInfo: 'AMPAH, 21/12/2016' },
+                { nisn: '3162477836', nis: '2432', name: 'Putri Khadijah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 31/03/2016' },
+                { nisn: '3167930968', nis: '2468', name: 'RAPEATUL ASNYA', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 30/07/2016' },
+                { nisn: '3174140077', nis: '2443', name: 'SITI ZAHIRAH', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 02/03/2017' }
+            ],
+            'Kelas 5 / Fase C': [
+                { nisn: '3159015510', nis: '2504', name: 'ADELIA ABSARINI', gender: 'Perempuan', birthInfo: 'KOTAWARINGIN TIMUR, 10/11/2015' },
+                { nisn: '3155136184', nis: '2423', name: 'ANISA', gender: 'Perempuan', birthInfo: 'HULU SUNGAI UTARA, 17/08/2015' },
+                { nisn: '3163509735', nis: '2427', name: 'ANISA', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 29/10/2016' },
+                { nisn: '3134716620', nis: '2403', name: 'Arni', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 21/11/2013' },
+                { nisn: '3155551071', nis: '2429', name: 'Hilda', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 29/08/2015' },
+                { nisn: '3154203601', nis: '2439', name: 'Indah Pertiwi', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 30/01/2015' },
+                { nisn: '3132332816', nis: '2509', name: 'Muhammad Iqbal', gender: 'Laki-laki', birthInfo: 'Kabupaten Hulu Sungai Tengah, 30/04/2013' },
+                { nisn: '3169405632', nis: '2503', name: 'Muhammad Rafi\'i', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 26/01/2016' },
+                { nisn: '3153267319', nis: '2426', name: 'Muhammad Rama', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 26/06/2015' },
+                { nisn: '3160608866', nis: '2436', name: 'Muhammad Ramadan', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 24/06/2016' },
+                { nisn: '3152043689', nis: '2574', name: 'MUHAMMAD REFANDI BURMA', gender: 'Laki-laki', birthInfo: 'KAPUAS, 14/10/2015' },
+                { nisn: '3141540887', nis: '2435', name: 'Muhammad Sidiki Ramadhani', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 20/07/2014' },
+                { nisn: '3169408000', nis: '2424', name: 'Muhammad Zaki Afrizal', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 28/09/2016' },
+                { nisn: '3153425835', nis: '2431', name: 'NAILI ASHFIA', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 04/08/2015' },
+                { nisn: '3166827730', nis: '2433', name: 'Nazwa Azzahra', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 13/03/2016' },
+                { nisn: '3167918413', nis: '2422', name: 'Nia Ramadhani', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 31/01/2016' },
+                { nisn: '3154293066', nis: '2508', name: 'NOR AISYAH', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 05/06/2015' },
+                { nisn: '3161443272', nis: '2440', name: 'Qanita Shabiyyah Hasna', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 09/04/2016' },
+                { nisn: '3150747386', nis: '2442', name: 'Rasifa', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 09/11/2015' },
+                { nisn: '3152014591', nis: '2419', name: 'SARMIAH', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 14/12/2015' },
+                { nisn: '3166525986', nis: '2428', name: 'Sintya Bella', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 10/05/2016' },
+                { nisn: '3151845058', nis: '2415', name: 'SITI JAINAB', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 26/11/2015' },
+                { nisn: '3162398622', nis: '2417', name: 'Supianus Saury', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 07/11/2016' },
+                { nisn: '3160983575', nis: '2438', name: 'SYAREFA ASHWARINNISA', gender: 'Perempuan', birthInfo: 'Hulu Sungai Utara, 06/08/2016' },
+                { nisn: '3164410723', nis: '2430', name: 'Tiara', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 29/03/2016' }
+            ],
+            'Kelas 6 / Fase C': [
+                { nisn: '3144831077', nis: '2396', name: 'Ahmad Baihaqqi Maulana', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 01/07/2014' },
+                { nisn: '3156747190', nis: '2395', name: 'Ahmad Ramadani', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 27/06/2015' },
+                { nisn: '0155418016', nis: '2390', name: 'Dina Aulia', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 03/04/2015' },
+                { nisn: '3150482812', nis: '2391', name: 'Dina Salehah', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 21/07/2015' },
+                { nisn: '0156803957', nis: '2389', name: 'DINI AULIA', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 04/04/2015' },
+                { nisn: '3152222970', nis: '2394', name: 'ELSABELLA', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 14/05/2015' },
+                { nisn: '3142020563', nis: '2546', name: 'M. AUFA RAHMAN', gender: 'Laki-laki', birthInfo: 'Amuntai, 24/10/2014' },
+                { nisn: '3148469184', nis: '2381', name: 'MARHATUN HASANAH', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 17/06/2014' },
+                { nisn: '3147362712', nis: '2547', name: 'MIRNA', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 18/10/2014' },
+                { nisn: '3148497740', nis: '2399', name: 'Muhammad Aspi', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 12/01/2014' },
+                { nisn: '3134244906', nis: '2548', name: 'Muhammad Faisal', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 13/04/2013' },
+                { nisn: '3152385506', nis: '2384', name: 'MUHAMMAD HASAN', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 13/08/2015' },
+                { nisn: '3147005377', nis: '2400', name: 'Muhammad Junaidi', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 05/03/2015' },
+                { nisn: '3153189559', nis: '2386', name: 'MUHAMMAD NAZRIL ILHAM', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 27/04/2015' },
+                { nisn: '3144938626', nis: '2377', name: 'MUHAMMAD NOOR RAYA', gender: 'Laki-laki', birthInfo: 'HULU SUNGAI TENGAH, 28/07/2014' },
+                { nisn: '3158586491', nis: '2382', name: 'Muhammad Ridwan', gender: 'Laki-laki', birthInfo: 'Hulu Sungai Tengah, 20/05/2015' },
+                { nisn: '3153528628', nis: '2411', name: 'MUHAMMAD SABAN', gender: 'Laki-laki', birthInfo: 'KABUPATEN HULU SUNGAI TENGAH, 01/07/2015' },
+                { nisn: '3153925902', nis: '2380', name: 'NIDA NUR AZKIA', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 11/08/2015' },
+                { nisn: '3153153734', nis: '2397', name: 'Nisa', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 11/07/2015' },
+                { nisn: '3152320063', nis: '2385', name: 'Raisha', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 27/05/2015' },
+                { nisn: '3158519453', nis: '2392', name: 'Selvia', gender: 'Perempuan', birthInfo: 'Hulu Sungai Tengah, 25/05/2015' },
+                { nisn: '3143993437', nis: '2383', name: 'SITI AQILA WULANDARI', gender: 'Perempuan', birthInfo: 'TABALONG, 05/12/2014' },
+                { nisn: '0159139809', nis: '2393', name: 'SITI BAHRIATUL JANNAH', gender: 'Perempuan', birthInfo: 'HULU SUNGAI TENGAH, 16/02/2015' }
+            ]
+        };
+
+        function mapRosterToStudentObjects(rosterList, idPrefix) {
+            return (rosterList || []).map((item, idx) => ({
+                id: `${idPrefix}_${idx + 1}`,
+                name: item.name,
+                nis: item.nis || '',
+                nisn: item.nisn || '',
+                gender: item.gender || 'Laki-laki',
+                birthInfo: item.birthInfo || '',
+                parentName: '',
+                address: 'Desa Sungai Buluh',
+                grades: {},
+                extracurriculars: [
+                    { name: 'Praja Muda Karana (Pramuka)', predicate: 'Baik', desc: 'Aktif mengikuti kegiatan kepramukaan di sekolah dengan disiplin.' },
+                    { name: '', predicate: '', desc: '' }
+                ],
+                attendance: { sick: 0, permit: 0, alpha: 0 },
+                health: { height: '-', weight: '-', vision: 'Baik', hearing: 'Baik', dental: 'Baik' },
+                teacherNote: ''
+            }));
+        }
+
+        const DEFAULT_STUDENTS = mapRosterToStudentObjects(SCHOOL_ROSTER_BY_CLASS['Kelas 3 / Fase B'], 'stu_kelas3faseb');
+
+        function createDefaultClassRoomData(classPhase, semester = '1 (Ganjil)') {
+            const classPrefix = classPhase.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+            return {
+                teacherName: classPhase === 'Kelas 3 / Fase B' ? 'Arifin M.' : '',
+                teacherNip: '-',
+                subjects: buildSubjectsForClass(classPhase, semester),
+                students: mapRosterToStudentObjects(SCHOOL_ROSTER_BY_CLASS[classPhase] || [], 'stu_' + classPrefix)
+            };
+        }
+
+        function createInitialClassRooms(semester = '1 (Ganjil)') {
+            const rooms = {};
+            ALL_CLASS_PHASES.forEach(cp => {
+                rooms[cp] = createDefaultClassRoomData(cp, semester);
+            });
+            return rooms;
+        }
+
+        let appData = {
+            settings: { ...DEFAULT_SETTINGS },
+            classRooms: createInitialClassRooms(DEFAULT_SETTINGS.semester),
+            subjects: DEFAULT_SUBJECTS,
+            students: DEFAULT_STUDENTS
+        };
+
+        let activeDetailStudentId = null;
+
+        function syncActiveRoomFromFlatState() {
+            const currentClass = appData.settings.classPhase || 'Kelas 3 / Fase B';
+            if (!appData.classRooms) appData.classRooms = {};
+            appData.classRooms[currentClass] = {
+                teacherName: appData.settings.teacherName || '',
+                teacherNip: appData.settings.teacherNip || '-',
+                subjects: appData.subjects,
+                students: appData.students
+            };
+        }
+
+        function activateClassRoom(classPhase) {
+            const targetClass = ALL_CLASS_PHASES.includes(classPhase) ? classPhase : 'Kelas 3 / Fase B';
+            if (!appData.classRooms) appData.classRooms = createInitialClassRooms(appData.settings.semester);
+            if (!appData.classRooms[targetClass]) {
+                appData.classRooms[targetClass] = createDefaultClassRoomData(targetClass, appData.settings.semester);
+            }
+            const room = appData.classRooms[targetClass];
+            appData.settings.classPhase = targetClass;
+            appData.settings.teacherName = room.teacherName ?? '';
+            appData.settings.teacherNip = room.teacherNip ?? '-';
+            appData.subjects = room.subjects;
+            appData.students = room.students;
+        }
+
+        function switchActiveClass(newClassPhase) {
+            if (!ALL_CLASS_PHASES.includes(newClassPhase)) return;
+            syncActiveRoomFromFlatState();
+            activateClassRoom(newClassPhase);
+            saveData();
+            refreshAllViews();
+            showToast(`Beralih ke ruang kerja ${newClassPhase}.`, 'info');
+        }
+
+        function normalizeSubjectList(rawList, classPhase, semester) {
+            const fallbackList = buildSubjectsForClass(classPhase, semester);
+            if (!Array.isArray(rawList) || rawList.length === 0) return fallbackList;
+            return rawList.map(sub => {
+                const defaultSub = fallbackList.find(d => d.id === sub.id);
+                let tpList = Array.isArray(sub.tpList) ? sub.tpList.filter(t => t && t.trim() !== '') : [];
+                if (tpList.length === 0 && sub.tpSummary && sub.tpSummary.trim() !== '') {
+                    tpList = [sub.tpSummary.trim()];
+                }
+                if (tpList.length === 0 && defaultSub) {
+                    tpList = [...defaultSub.tpList];
+                }
+                return {
+                    id: sub.id || ('sub_' + Date.now() + Math.random().toString(36).slice(2, 5)),
+                    name: sub.name || (defaultSub ? defaultSub.name : 'Mata Pelajaran'),
+                    short: sub.short || (defaultSub ? defaultSub.short : 'Mapel'),
+                    tpList: tpList,
+                    tpSummary: tpList[0] || ''
+                };
+            });
+        }
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appData.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+                    appData.classRooms = createInitialClassRooms(appData.settings.semester);
+                    if (parsed.classRooms && typeof parsed.classRooms === 'object') {
+                        ALL_CLASS_PHASES.forEach(cp => {
+                            if (parsed.classRooms[cp]) {
+                                const savedStudents = Array.isArray(parsed.classRooms[cp].students) ? parsed.classRooms[cp].students : [];
+                                const defaultRoster = SCHOOL_ROSTER_BY_CLASS[cp] || [];
+                                const classPrefix = cp.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+                                appData.classRooms[cp] = {
+                                    teacherName: parsed.classRooms[cp].teacherName ?? (cp === 'Kelas 3 / Fase B' ? 'Arifin M.' : ''),
+                                    teacherNip: parsed.classRooms[cp].teacherNip || '-',
+                                    subjects: normalizeSubjectList(parsed.classRooms[cp].subjects, cp, appData.settings.semester),
+                                    students: savedStudents.length > 0 ? savedStudents : mapRosterToStudentObjects(defaultRoster, 'stu_' + classPrefix)
+                                };
+                            }
+                        });
+                    }
+                    activateClassRoom(appData.settings.classPhase || 'Kelas 3 / Fase B');
+                } else {
+                    appData.classRooms = createInitialClassRooms(DEFAULT_SETTINGS.semester);
+                    activateClassRoom('Kelas 3 / Fase B');
+                }
+            } catch (err) {
+                console.error('Gagal memuat data:', err);
+                appData.classRooms = createInitialClassRooms(DEFAULT_SETTINGS.semester);
+                activateClassRoom('Kelas 3 / Fase B');
+            }
+        }
+
+        function saveData() {
+            try {
+                syncActiveRoomFromFlatState();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                updateHeaderSubtitle();
+                updateCounters();
+            } catch (err) {
+                console.error('Gagal menyimpan data:', err);
+                showToast('Gagal menyimpan ke penyimpanan browser.', 'error');
+            }
+        }
+
+        function updateHeaderSubtitle() {
+            const sub = document.getElementById('header-school-subtitle');
+            if (sub) {
+                sub.textContent = `${appData.settings.schoolName} • ${appData.settings.classPhase} • Sem. ${appData.settings.semester} (${appData.settings.academicYear})`;
+            }
+            const headerSwitcher = document.getElementById('header-class-switcher');
+            if (headerSwitcher && headerSwitcher.value !== appData.settings.classPhase) {
+                headerSwitcher.value = appData.settings.classPhase;
+            }
+            const labelMap = {
+                'label-walikelas-class': appData.settings.classPhase.split('/')[0].trim(),
+                'bank-tp-class-label': appData.settings.classPhase,
+                'add-stu-class-label': appData.settings.classPhase,
+                'students-active-class-label': appData.settings.classPhase
+            };
+            Object.entries(labelMap).forEach(([elId, text]) => {
+                const el = document.getElementById(elId);
+                if (el) el.textContent = text;
+            });
+        }
+
+        function updateCounters() {
+            const countEl = document.getElementById('nav-student-count');
+            const printAllEl = document.getElementById('print-all-count');
+            if (countEl) countEl.textContent = appData.students.length;
+            if (printAllEl) printAllEl.textContent = `${appData.students.length} Siswa`;
+        }
+
+        // =========================================================================
+        // 2. LOGIKA DESKRIPSI OTOMATIS KURIKULUM MERDEKA & RANDOM TP PICKER
+        // =========================================================================
+        function pickRandomTP(subject, excludeText = '') {
+            if (!subject) return 'materi pembelajaran pada semester ini';
+            const pool = Array.isArray(subject.tpList) && subject.tpList.length > 0
+                ? subject.tpList.filter(t => t && t.trim() !== '')
+                : (subject.tpSummary ? [subject.tpSummary.trim()] : []);
+
+            if (pool.length === 0) return 'materi pembelajaran pada semester ini';
+            if (pool.length === 1) return pool[0];
+
+            const candidates = excludeText ? pool.filter(tp => !excludeText.includes(tp)) : pool;
+            const finalPool = candidates.length > 0 ? candidates : pool;
+            const randomIndex = Math.floor(Math.random() * finalPool.length);
+            return finalPool[randomIndex];
+        }
+
+        function formatTPForSentence(tpText) {
+            if (!tpText) return 'materi pembelajaran dengan baik';
+            let clean = tpText.trim().replace(/\.$/, '');
+            if (clean.length > 1 && clean[0] === clean[0].toUpperCase() && clean[1] === clean[1].toLowerCase()) {
+                clean = clean.charAt(0).toLowerCase() + clean.slice(1);
+            }
+            return clean;
+        }
+
+        function generateAutoDescription(score, subject, studentName, currentDesc = '') {
+            const num = parseFloat(score);
+            if (isNaN(num) || score === '') return '';
+            const firstName = (studentName || 'Peserta didik').trim().split(' ')[0];
+            const kktp = parseInt(appData.settings.kktp) || 70;
+            const selectedTP = pickRandomTP(subject, currentDesc);
+            const tpPhrase = formatTPForSentence(selectedTP);
+
+            if (num >= 90) {
+                return `Menunjukkan penguasaan yang sangat baik dalam ${tpPhrase}. ${firstName} mampu menerapkan konsep dengan sangat mandiri dan tepat.`;
+            } else if (num >= 80) {
+                return `Menunjukkan penguasaan yang baik dalam ${tpPhrase}. ${firstName} konsisten memahami materi pembelajaran dengan baik.`;
+            } else if (num >= kktp) {
+                return `Menunjukkan penguasaan yang cukup baik dalam ${tpPhrase}, namun masih perlu latihan tambahan agar lebih optimal.`;
+            } else {
+                return `Perlu bimbingan dan pendampingan lebih lanjut dalam ${tpPhrase} agar dapat mencapai ketuntasan belajar.`;
+            }
+        }
+
+        function generateAutoTeacherNote(student) {
+            const firstName = (student.name || 'Ananda').trim().split(' ')[0];
+            const scores = appData.subjects
+                .map(s => parseFloat(student.grades?.[s.id]?.score))
+                .filter(v => !isNaN(v));
+            const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 80;
+
+            if (avg >= 88) {
+                return `Pertahankan prestasi dan semangat belajarmu, ${firstName}! Teruslah menjadi teladan yang baik bagi teman-teman di kelas.`;
+            } else if (avg >= 78) {
+                return `Perkembangan belajar ${firstName} semester ini sudah baik. Tingkatkan terus ketelitian dan rasa percaya diri saat belajar di kelas.`;
+            } else {
+                return `Terus semangat belajar dan jangan ragu bertanya kepada guru, ${firstName}. Dukungan orang tua di rumah sangat membantu peningkatan prestasimu.`;
+            }
+        }
+
+        // =========================================================================
+        // 3. NAVIGASI TAB & REFRESH TAMPILAN
+        // =========================================================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+            const activePanel = document.getElementById(tabId);
+            if (activePanel) activePanel.classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-blue-900', 'shadow-sm');
+                btn.classList.add('text-blue-100', 'hover:bg-white/10');
+                const badge = btn.querySelector('span');
+                if (badge) {
+                    badge.classList.remove('bg-blue-100', 'text-blue-800');
+                    badge.classList.add('bg-white/15', 'text-white');
+                }
+            });
+
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-blue-100', 'hover:bg-white/10');
+                activeBtn.classList.add('bg-white', 'text-blue-900', 'shadow-sm');
+                const badge = activeBtn.querySelector('span');
+                if (badge) {
+                    badge.classList.remove('bg-white/15', 'text-white');
+                    badge.classList.add('bg-blue-100', 'text-blue-800');
+                }
+            }
+
+            if (tabId === 'tab-settings') renderSettingsForm();
+            if (tabId === 'tab-students') renderStudentsTable();
+            if (tabId === 'tab-grades') renderGradesSpreadsheet();
+            if (tabId === 'tab-preview') populatePreviewDropdown();
+        }
+
+        function refreshAllViews() {
+            updateHeaderSubtitle();
+            updateCounters();
+            renderSettingsForm();
+            renderStudentsTable();
+            renderGradesSpreadsheet();
+            populatePreviewDropdown();
+        }
+
+        // =========================================================================
+        // 4. TAB 1: PENGATURAN & BANK TP ACAK
+        // =========================================================================
+        function renderSettingsForm() {
+            const s = appData.settings;
+            const fields = ['schoolName', 'npsn', 'schoolAddress', 'classPhase', 'semester', 'academicYear', 'teacherName', 'teacherNip', 'principalName', 'principalNip', 'reportDate', 'kktp'];
+            fields.forEach(key => {
+                const el = document.getElementById('set-' + key);
+                if (el) el.value = s[key] ?? '';
+            });
+            renderSubjectsTable();
+        }
+
+        function updateSetting(key, val) {
+            appData.settings[key] = val;
+            if (key === 'semester') {
+                const cp = appData.settings.classPhase || 'Kelas 3 / Fase B';
+                appData.subjects.forEach(sub => {
+                    const defaultTPs = getTPsForSubject(cp, val, sub.id);
+                    if (defaultTPs && defaultTPs.length > 0) {
+                        sub.tpList = defaultTPs;
+                        sub.tpSummary = defaultTPs[0] || '';
+                    }
+                });
+                renderSubjectsTable();
+                showToast(`Semester diubah ke ${val}. Daftar TP otomatis menyesuaikan.`, 'info');
+            }
+            saveData();
+        }
+
+        function renderSubjectsTable() {
+            const tbody = document.getElementById('subjects-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = appData.subjects.map((sub, idx) => {
+                const tpLines = (Array.isArray(sub.tpList) && sub.tpList.length > 0)
+                    ? sub.tpList.join('\n')
+                    : (sub.tpSummary || '');
+                const tpCount = tpLines.split('\n').filter(l => l.trim() !== '').length;
+
+                return `
+                <tr class="hover:bg-slate-50/80 align-top">
+                    <td class="py-3 px-3 text-center font-semibold text-slate-500 pt-4">${idx + 1}</td>
+                    <td class="py-3 px-3">
+                        <input type="text" value="${escapeHtml(sub.name)}" onchange="updateSubject(${idx}, 'name', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-blue-500 outline-none text-sm font-medium">
+                    </td>
+                    <td class="py-3 px-3">
+                        <input type="text" value="${escapeHtml(sub.short)}" onchange="updateSubject(${idx}, 'short', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-blue-500 outline-none text-sm">
+                    </td>
+                    <td class="py-3 px-3">
+                        <textarea rows="3" onchange="updateSubjectTPList(${idx}, this.value)" placeholder="Tulis 1 TP per baris (tekan Enter untuk menambah TP berikutnya)..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-indigo-500 outline-none text-xs leading-relaxed">${escapeHtml(tpLines)}</textarea>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-[11px] font-medium text-indigo-600"><i class="fa-solid fa-list-check mr-1"></i> ${tpCount} pilihan TP siap diacak</span>
+                            <span class="text-[11px] text-slate-400">1 baris = 1 TP</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-3 text-center pt-3.5">
+                        <button onclick="deleteSubject(${idx})" title="Hapus Mapel" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        function updateSubject(index, key, val) {
+            if (!appData.subjects[index]) return;
+            appData.subjects[index][key] = val.trim();
+            saveData();
+        }
+
+        function updateSubjectTPList(index, rawText) {
+            if (!appData.subjects[index]) return;
+            const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
+            appData.subjects[index].tpList = lines;
+            appData.subjects[index].tpSummary = lines[0] || '';
+            saveData();
+            renderSubjectsTable();
+        }
+
+        function addNewSubject() {
+            const newId = 'mapel_' + Date.now();
+            const defaultTPs = [
+                'Memahami konsep dasar materi pembelajaran sesuai capaian fase',
+                'Menerapkan keterampilan praktik materi pembelajaran dengan mandiri',
+                'Menunjukkan sikap aktif dan tanggung jawab selama kegiatan pembelajaran'
+            ];
+            appData.subjects.push({
+                id: newId,
+                name: 'Mata Pelajaran Baru',
+                short: 'Mapel',
+                tpList: defaultTPs,
+                tpSummary: defaultTPs[0]
+            });
+            saveData();
+            renderSubjectsTable();
+            showToast('Mata pelajaran baru berhasil ditambahkan.', 'success');
+        }
+
+        function deleteSubject(index) {
+            if (appData.subjects.length <= 1) {
+                showToast('Minimal harus ada 1 mata pelajaran.', 'error');
+                return;
+            }
+            const subName = appData.subjects[index].name;
+            showConfirm('Hapus Mata Pelajaran', `Hapus "${subName}" dari daftar mata pelajaran rapor?`, () => {
+                appData.subjects.splice(index, 1);
+                saveData();
+                renderSubjectsTable();
+                showToast('Mata pelajaran dihapus.', 'info');
+            });
+        }
+
+        function reloadCurriculumTPsForCurrentClass() {
+            const cp = appData.settings.classPhase || 'Kelas 3 / Fase B';
+            const sem = appData.settings.semester || '1 (Ganjil)';
+            showConfirm(
+                'Muat Ulang Bank TP Kelas Ini',
+                `Muat ulang daftar mata pelajaran dan seluruh butir TP bawaan untuk ${cp} Semester ${sem}?`,
+                () => {
+                    appData.subjects = buildSubjectsForClass(cp, sem);
+                    saveData();
+                    renderSubjectsTable();
+                    showToast(`Bank TP ${cp} berhasil dimuat.`, 'success');
+                }
+            );
+        }
+
+        function resetToSchoolDefaults() {
+            showConfirm(
+                'Reset Pengaturan Default',
+                'Kembalikan identitas sekolah ke pengaturan awal SDN 1 Sungai Buluh?',
+                () => {
+                    appData.settings = { ...DEFAULT_SETTINGS };
+                    appData.classRooms = createInitialClassRooms(DEFAULT_SETTINGS.semester);
+                    activateClassRoom('Kelas 3 / Fase B');
+                    saveData();
+                    refreshAllViews();
+                    showToast('Pengaturan default sekolah berhasil dipulihkan.', 'success');
+                }
+            );
+        }
+
+        // =========================================================================
+        // 5. TAB 2: MANAJEMEN DATA SISWA
+        // =========================================================================
+        function createBlankStudentObject(name, nis = '', nisn = '', gender = 'Laki-laki', birthInfo = '', parentName = '', address = 'Desa Sungai Buluh') {
+            const grades = {};
+            appData.subjects.forEach(sub => {
+                grades[sub.id] = { score: '', desc: '' };
+            });
+            return {
+                id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name: name.trim(),
+                nis: nis.trim(),
+                nisn: nisn.trim(),
+                gender: gender,
+                birthInfo: birthInfo.trim(),
+                parentName: parentName.trim(),
+                address: address.trim() || 'Desa Sungai Buluh',
+                grades,
+                extracurriculars: [
+                    { name: 'Praja Muda Karana (Pramuka)', predicate: 'Baik', desc: 'Aktif mengikuti kegiatan kepramukaan di sekolah dengan disiplin.' },
+                    { name: '', predicate: '', desc: '' }
+                ],
+                attendance: { sick: 0, permit: 0, alpha: 0 },
+                health: { height: '-', weight: '-', vision: 'Baik', hearing: 'Baik', dental: 'Baik' },
+                teacherNote: ''
+            };
+        }
+
+        function handleAddStudent(e) {
+            e.preventDefault();
+            const name = document.getElementById('stu-name').value.trim();
+            if (!name) return;
+
+            const newStu = createBlankStudentObject(
+                name,
+                document.getElementById('stu-nis').value,
+                document.getElementById('stu-nisn').value,
+                document.getElementById('stu-gender').value,
+                document.getElementById('stu-birth').value,
+                document.getElementById('stu-parent').value,
+                document.getElementById('stu-address').value
+            );
+            appData.students.push(newStu);
+            saveData();
+            document.getElementById('add-student-form').reset();
+            document.getElementById('stu-address').value = 'Desa Sungai Buluh';
+            renderStudentsTable();
+            showToast(`Siswa "${name}" berhasil ditambahkan.`, 'success');
+        }
+
+        function processExcelPaste() {
+            const raw = document.getElementById('excel-paste-area').value.trim();
+            if (!raw) {
+                showToast('Tempel data siswa dari Excel terlebih dahulu.', 'error');
+                return;
+            }
+            const lines = raw.split(/\r?\n/).filter(line => line.trim() !== '');
+            let added = 0;
+
+            lines.forEach(line => {
+                const cols = line.includes('\t') ? line.split('\t') : line.split(';');
+                const name = (cols[0] || '').trim();
+                if (!name) return;
+                const nis = (cols[1] || '').trim();
+                const nisn = (cols[2] || '').trim();
+                const rawGender = (cols[3] || '').trim().toUpperCase();
+                const gender = (rawGender === 'P' || rawGender.startsWith('PEREMPUAN')) ? 'Perempuan' : 'Laki-laki';
+                const birthInfo = (cols[4] || '').trim();
+                const parentName = (cols[5] || '').trim();
+
+                appData.students.push(createBlankStudentObject(name, nis, nisn, gender, birthInfo, parentName));
+                added++;
+            });
+
+            if (added > 0) {
+                saveData();
+                document.getElementById('excel-paste-area').value = '';
+                toggleModal('import-excel-modal', false);
+                renderStudentsTable();
+                showToast(`${added} peserta didik berhasil diimpor!`, 'success');
+            } else {
+                showToast('Tidak ada baris nama siswa yang valid.', 'error');
+            }
+        }
+
+        function renderStudentsTable() {
+            const tbody = document.getElementById('students-table-body');
+            if (!tbody) return;
+            const query = (document.getElementById('search-student-input')?.value || '').toLowerCase();
+
+            const filtered = appData.students.filter(s =>
+                s.name.toLowerCase().includes(query) ||
+                (s.nis || '').toLowerCase().includes(query) ||
+                (s.nisn || '').toLowerCase().includes(query) ||
+                (s.birthInfo || '').toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-sm">Belum ada data peserta didik pada ${escapeHtml(appData.settings.classPhase)}. Silakan tambah siswa di atas atau gunakan Paste Excel.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((stu, idx) => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="py-2.5 px-4 text-center font-semibold text-slate-500">${idx + 1}</td>
+                    <td class="py-2.5 px-4">
+                        <input type="text" value="${escapeHtml(stu.name)}" onchange="updateStudentBio('${stu.id}', 'name', this.value)" class="w-full min-w-[160px] px-2.5 py-1 rounded-lg border border-transparent hover:border-slate-300 focus:border-blue-500 focus:bg-white bg-transparent font-medium text-slate-800 outline-none">
+                    </td>
+                    <td class="py-2.5 px-4">
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" value="${escapeHtml(stu.nis || '')}" placeholder="NIS" onchange="updateStudentBio('${stu.id}', 'nis', this.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-xs outline-none focus:border-blue-500">
+                            <span class="text-slate-300">/</span>
+                            <input type="text" value="${escapeHtml(stu.nisn || '')}" placeholder="NISN" onchange="updateStudentBio('${stu.id}', 'nisn', this.value)" class="w-28 px-2 py-1 rounded-lg border border-slate-200 text-xs font-mono outline-none focus:border-blue-500">
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-4">
+                        <select onchange="updateStudentBio('${stu.id}', 'gender', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-xs bg-white outline-none">
+                            <option value="Laki-laki" ${stu.gender === 'Laki-laki' ? 'selected' : ''}>L</option>
+                            <option value="Perempuan" ${stu.gender === 'Perempuan' ? 'selected' : ''}>P</option>
+                        </select>
+                    </td>
+                    <td class="py-2.5 px-4">
+                        <input type="text" value="${escapeHtml(stu.birthInfo || '')}" placeholder="Tempat, Tanggal Lahir" onchange="updateStudentBio('${stu.id}', 'birthInfo', this.value)" class="w-full min-w-[185px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs outline-none focus:border-blue-500">
+                    </td>
+                    <td class="py-2.5 px-4">
+                        <input type="text" value="${escapeHtml(stu.parentName || '')}" placeholder="Nama Ortu/Wali" onchange="updateStudentBio('${stu.id}', 'parentName', this.value)" class="w-full min-w-[140px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs outline-none focus:border-blue-500">
+                    </td>
+                    <td class="py-2.5 px-4">
+                        <input type="text" value="${escapeHtml(stu.address || '')}" placeholder="Alamat" onchange="updateStudentBio('${stu.id}', 'address', this.value)" class="w-full min-w-[140px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs outline-none focus:border-blue-500">
+                    </td>
+                    <td class="py-2.5 px-4 text-center">
+                        <button onclick="deleteStudent('${stu.id}')" title="Hapus Siswa" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateStudentBio(studentId, field, value) {
+            const stu = appData.students.find(s => s.id === studentId);
+            if (!stu) return;
+            stu[field] = value.trim();
+            saveData();
+        }
+
+        function deleteStudent(studentId) {
+            const stu = appData.students.find(s => s.id === studentId);
+            if (!stu) return;
+            showConfirm('Hapus Peserta Didik', `Hapus data siswa "${stu.name}" beserta seluruh nilainya?`, () => {
+                appData.students = appData.students.filter(s => s.id !== studentId);
+                saveData();
+                renderStudentsTable();
+                showToast('Data siswa berhasil dihapus.', 'info');
+            });
+        }
+
+        function confirmDeleteAllStudents() {
+            if (appData.students.length === 0) return;
+            showConfirm('Hapus Semua Siswa', `Hapus seluruh (${appData.students.length}) data siswa di ${appData.settings.classPhase}?`, () => {
+                appData.students = [];
+                saveData();
+                renderStudentsTable();
+                showToast('Seluruh data siswa pada kelas ini telah dihapus.', 'info');
+            });
+        }
+
+        // =========================================================================
+        // 6. TAB 3: INPUT NILAI FIX, ABSENSI & CATATAN WALI KELAS
+        // =========================================================================
+        function renderGradesSpreadsheet() {
+            const thead = document.getElementById('grades-table-head');
+            const tbody = document.getElementById('grades-table-body');
+            if (!thead || !tbody) return;
+
+            const subjectHeaders = appData.subjects.map(sub => `
+                <th class="py-2.5 px-2 text-center min-w-[68px] border-l border-slate-200" title="${escapeHtml(sub.name)}">
+                    <div class="text-[11px] font-bold text-slate-700 leading-tight">${escapeHtml(sub.short)}</div>
+                </th>
+            `).join('');
+
+            thead.innerHTML = `
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600 uppercase">
+                    <th class="py-3 px-3 text-center w-10">No</th>
+                    <th class="py-3 px-3 min-w-[180px] sticky left-0 bg-slate-50 z-10 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">Nama Peserta Didik</th>
+                    ${subjectHeaders}
+                    <th class="py-2.5 px-2 text-center w-14 border-l border-slate-200 bg-amber-50/60" title="Sakit">S</th>
+                    <th class="py-2.5 px-2 text-center w-14 bg-amber-50/60" title="Izin">I</th>
+                    <th class="py-2.5 px-2 text-center w-14 bg-amber-50/60" title="Tanpa Keterangan (Alpha)">A</th>
+                    <th class="py-2.5 px-3 min-w-[230px] border-l border-slate-200 bg-blue-50/50">Catatan Wali Kelas</th>
+                    <th class="py-2.5 px-3 text-center w-24 border-l border-slate-200">Detail</th>
+                </tr>
+            `;
+
+            if (appData.students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${appData.subjects.length + 7}" class="py-10 text-center text-slate-400">Belum ada data siswa. Tambahkan siswa di Tab 2 terlebih dahulu.</td></tr>`;
+                return;
+            }
+
+            const kktp = parseInt(appData.settings.kktp) || 70;
+
+            tbody.innerHTML = appData.students.map((stu, idx) => {
+                if (!stu.grades) stu.grades = {};
+                if (!stu.attendance) stu.attendance = { sick: 0, permit: 0, alpha: 0 };
+
+                const gradeInputs = appData.subjects.map(sub => {
+                    const g = stu.grades[sub.id] || { score: '', desc: '' };
+                    const num = parseFloat(g.score);
+                    let colorClass = 'border-slate-200 bg-white text-slate-800';
+                    if (!isNaN(num) && g.score !== '') {
+                        colorClass = num < kktp
+                            ? 'border-red-300 bg-red-50 text-red-700 font-bold'
+                            : 'border-emerald-300 bg-emerald-50/50 text-slate-900 font-semibold';
+                    }
+                    return `
+                        <td class="p-1.5 text-center border-l border-slate-100">
+                            <input type="number" min="0" max="100" value="${g.score}"
+                                onchange="handleScoreInput('${stu.id}', '${sub.id}', this.value)"
+                                class="w-14 text-center py-1.5 px-1 rounded-lg border ${colorClass} text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                        </td>
+                    `;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-2 px-3 text-center text-xs font-semibold text-slate-500">${idx + 1}</td>
+                        <td class="py-2 px-3 sticky left-0 bg-white z-10 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
+                            <div class="font-semibold text-slate-800 text-xs sm:text-sm leading-tight">${escapeHtml(stu.name)}</div>
+                            <div class="text-[10px] text-slate-400 font-mono">${escapeHtml(stu.nisn || stu.nis || '-')}</div>
+                        </td>
+                        ${gradeInputs}
+                        <td class="p-1.5 text-center border-l border-slate-200 bg-amber-50/30">
+                            <input type="number" min="0" value="${stu.attendance.sick || 0}" onchange="updateAttendance('${stu.id}', 'sick', this.value)" class="w-11 text-center py-1 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-blue-500">
+                        </td>
+                        <td class="p-1.5 text-center bg-amber-50/30">
+                            <input type="number" min="0" value="${stu.attendance.permit || 0}" onchange="updateAttendance('${stu.id}', 'permit', this.value)" class="w-11 text-center py-1 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-blue-500">
+                        </td>
+                        <td class="p-1.5 text-center bg-amber-50/30">
+                            <input type="number" min="0" value="${stu.attendance.alpha || 0}" onchange="updateAttendance('${stu.id}', 'alpha', this.value)" class="w-11 text-center py-1 rounded-lg border border-slate-200 text-xs bg-white outline-none focus:border-blue-500">
+                        </td>
+                        <td class="p-1.5 border-l border-slate-200 bg-blue-50/20">
+                            <input type="text" value="${escapeHtml(stu.teacherNote || '')}" placeholder="Ketik catatan wali kelas..."
+                                onchange="updateInlineTeacherNote('${stu.id}', this.value)"
+                                class="w-full min-w-[210px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 focus:border-blue-500 outline-none">
+                        </td>
+                        <td class="p-1.5 text-center border-l border-slate-200">
+                            <button onclick="openStudentDetailModal('${stu.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition whitespace-nowrap">
+                                <i class="fa-solid fa-sliders mr-1"></i> Detail
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function handleScoreInput(studentId, subjectId, rawValue) {
+            const stu = appData.students.find(s => s.id === studentId);
+            const sub = appData.subjects.find(s => s.id === subjectId);
+            if (!stu || !sub) return;
+            if (!stu.grades) stu.grades = {};
+            if (!stu.grades[subjectId]) stu.grades[subjectId] = { score: '', desc: '' };
+
+            let cleaned = rawValue.trim();
+            if (cleaned !== '') {
+                let num = Math.max(0, Math.min(100, parseInt(cleaned, 10)));
+                cleaned = isNaN(num) ? '' : String(num);
+            }
+            stu.grades[subjectId].score = cleaned;
+
+            if (cleaned !== '') {
+                stu.grades[subjectId].desc = generateAutoDescription(cleaned, sub, stu.name, stu.grades[subjectId].desc);
+                if (!stu.teacherNote || stu.teacherNote.trim() === '') {
+                    stu.teacherNote = generateAutoTeacherNote(stu);
+                }
+            } else {
+                stu.grades[subjectId].desc = '';
+            }
+
+            saveData();
+            renderGradesSpreadsheet();
+        }
+
+        function updateAttendance(studentId, field, value) {
+            const stu = appData.students.find(s => s.id === studentId);
+            if (!stu) return;
+            if (!stu.attendance) stu.attendance = { sick: 0, permit: 0, alpha: 0 };
+            stu.attendance[field] = Math.max(0, parseInt(value, 10) || 0);
+            saveData();
+        }
+
+        function updateInlineTeacherNote(studentId, text) {
+            const stu = appData.students.find(s => s.id === studentId);
+            if (!stu) return;
+            stu.teacherNote = text.trim();
+            saveData();
+        }
+
+        function generateAllStudentsDescriptions() {
+            if (appData.students.length === 0) {
+                showToast('Belum ada data siswa.', 'error');
+                return;
+            }
+            let updatedCount = 0;
+            appData.students.forEach(stu => {
+                if (!stu.grades) stu.grades = {};
+                appData.subjects.forEach(sub => {
+                    const g = stu.grades[sub.id];
+                    if (g && g.score !== '') {
+                        g.desc = generateAutoDescription(g.score, sub, stu.name, g.desc);
+                        updatedCount++;
+                    }
+                });
+                if (!stu.teacherNote || stu.teacherNote.trim() === '') {
+                    stu.teacherNote = generateAutoTeacherNote(stu);
+                }
+            });
+            saveData();
+            renderGradesSpreadsheet();
+            showToast(`Berhasil mengacak ulang ${updatedCount} deskripsi capaian kompetensi!`, 'success');
+        }
+
+        // =========================================================================
+        // 7. MODAL DETAIL SISWA (DESKRIPSI MAPEL, EKSKUL DRUM BAND, CATATAN)
+        // =========================================================================
+        function openStudentDetailModal(studentId) {
+            const stu = appData.students.find(s => s.id === studentId);
+            if (!stu) return;
+            activeDetailStudentId = studentId;
+
+            document.getElementById('modal-stu-title').textContent = `${stu.name} (${appData.settings.classPhase})`;
+            document.getElementById('modal-stu-subtitle').textContent = `NISN: ${stu.nisn || '-'} • Atur deskripsi capaian per mapel, ekstrakurikuler (termasuk Drum Band), dan catatan wali kelas.`;
+
+            const body = document.getElementById('modal-detail-body');
+            if (!stu.extracurriculars || stu.extracurriculars.length < 2) {
+                stu.extracurriculars = [
+                    { name: 'Praja Muda Karana (Pramuka)', predicate: 'Baik', desc: 'Aktif mengikuti kegiatan kepramukaan di sekolah dengan disiplin.' },
+                    { name: '', predicate: '', desc: '' }
+                ];
+            }
+
+            const subjectsRowsHtml = appData.subjects.map(sub => {
+                const g = stu.grades?.[sub.id] || { score: '', desc: '' };
+                return `
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-800">${escapeHtml(sub.name)}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800">Nilai: ${g.score !== '' ? g.score : '-'}</span>
+                                <button type="button" onclick="rerollSingleSubjectTP('${stu.id}', '${sub.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+                                    <i class="fa-solid fa-shuffle mr-1"></i> Acak TP Lain
+                                </button>
+                            </div>
+                        </div>
+                        <textarea rows="2" id="modal-desc-${sub.id}" onchange="updateModalSubjectDesc('${stu.id}', '${sub.id}', this.value)" placeholder="Deskripsi capaian kompetensi..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-700 focus:border-blue-500 outline-none">${escapeHtml(g.desc || '')}</textarea>
+                    </div>
+                `;
+            }).join('');
+
+            const ekskulHtml = stu.extracurriculars.map((ex, i) => `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+                    <div class="sm:col-span-5">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kegiatan Ekstrakurikuler ${i + 1}</label>
+                        <input type="text" list="ekskul-presets" value="${escapeHtml(ex.name || '')}" onchange="updateModalEkskul('${stu.id}', ${i}, 'name', this.value)" placeholder="Pilih atau ketik (misal: Drum Band)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:border-blue-500">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Predikat</label>
+                        <select onchange="updateModalEkskul('${stu.id}', ${i}, 'predicate', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:border-blue-500">
+                            <option value="" ${!ex.predicate ? 'selected' : ''}>- Pilih -</option>
+                            <option value="Sangat Baik" ${ex.predicate === 'Sangat Baik' ? 'selected' : ''}>Sangat Baik</option>
+                            <option value="Baik" ${ex.predicate === 'Baik' ? 'selected' : ''}>Baik</option>
+                            <option value="Cukup" ${ex.predicate === 'Cukup' ? 'selected' : ''}>Cukup</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Keterangan</label>
+                        <input type="text" value="${escapeHtml(ex.desc || '')}" onchange="updateModalEkskul('${stu.id}', ${i}, 'desc', this.value)" placeholder="Otomatis terisi saat pilih ekskul" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:border-blue-500">
+                    </div>
+                </div>
+            `).join('');
+
+            body.innerHTML = `
+                <datalist id="ekskul-presets">
+                    <option value="Praja Muda Karana (Pramuka)">
+                    <option value="Drum Band">
+                    <option value="Baca Tulis Al-Qur'an (BTQ)">
+                    <option value="Seni Tari Daerah">
+                    <option value="Olahraga & Atletik">
+                    <option value="Usaha Kesehatan Sekolah (UKS)">
+                </datalist>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-blue-800 mb-2.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-music"></i> Kegiatan Ekstrakurikuler (Pramuka / Drum Band / Lainnya)
+                    </h4>
+                    <div class="space-y-2.5">${ekskulHtml}</div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-blue-800 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-comment-dots"></i> Catatan Wali Kelas
+                    </h4>
+                    <textarea rows="2" onchange="updateInlineTeacherNote('${stu.id}', this.value); renderGradesSpreadsheet();" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs text-slate-800 focus:border-blue-500 outline-none">${escapeHtml(stu.teacherNote || '')}</textarea>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-blue-800 mb-2.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-book-open"></i> Deskripsi Capaian Kompetensi Mata Pelajaran
+                    </h4>
+                    <div class="space-y-2.5">${subjectsRowsHtml}</div>
+                </div>
+            `;
+
+            toggleModal('student-detail-modal', true);
+        }
+
+        function updateModalSubjectDesc(studentId, subjectId, val) {
+            const stu = appData.students.find(s => s.id === studentId);
+            if (!stu) return;
+            if (!stu.grades[subjectId]) stu.grades[subjectId] = { score: '', desc: '' };
+            stu.grades[subjectId].desc = val.trim();
+            saveData();
+        }
+
+        function rerollSingleSubjectTP(studentId, subjectId) {
+            const stu = appData.students.find(s => s.id === studentId);
+            const sub = appData.subjects.find(s => s.id === subjectId);
+            if (!stu || !sub) return;
+            const g = stu.grades?.[subjectId] || { score: '85', desc: '' };
+            const effectiveScore = g.score !== '' ? g.score : '85';
+            const newDesc = generateAutoDescription(effectiveScore, sub, stu.name, g.desc);
+            stu.grades[subjectId] = { score: g.score, desc: newDesc };
+            saveData();
+            const textarea = document.getElementById('modal-desc-' + subjectId);
+            if (textarea) textarea.value = newDesc;
+            showToast(`TP baru dipilih secara acak untuk ${sub.short}.`, 'info');
+        }
+
+        function regenerateCurrentModalDescriptions() {
+            if (!activeDetailStudentId) return;
+            const stu = appData.students.find(s => s.id === activeDetailStudentId);
+            if (!stu) return;
+            appData.subjects.forEach(sub => {
+                const g = stu.grades?.[sub.id];
+                if (g && g.score !== '') {
+                    g.desc = generateAutoDescription(g.score, sub, stu.name, g.desc);
+                }
+            });
+            saveData();
+            openStudentDetailModal(activeDetailStudentId);
+            showToast('Seluruh deskripsi TP siswa ini diacak ulang.', 'success');
+        }
+
+        function generateAutoEkskulDesc(name, predicate) {
+            const cleanName = (name || '').trim();
+            if (!cleanName) return '';
+            const pred = predicate || 'Baik';
+            const lower = cleanName.toLowerCase();
+
+            if (lower.includes('drum band') || lower.includes('drumband')) {
+                if (pred === 'Sangat Baik') return 'Sangat terampil memainkan alat musik perkusi/tiup serta kompak dalam baris-berbaris tim Drum Band.';
+                if (pred === 'Cukup') return 'Cukup mampu mengikuti latihan dasar ritme dan kekompakan tim Drum Band sekolah.';
+                return 'Aktif mengikuti latihan Drum Band serta mampu menjaga kekompakan irama bersama tim.';
+            }
+            if (lower.includes('pramuka')) {
+                if (pred === 'Sangat Baik') return 'Sangat aktif, disiplin, dan menunjukkan jiwa kepemimpinan yang baik dalam kegiatan kepramukaan.';
+                return 'Aktif mengikuti kegiatan kepramukaan di sekolah dengan disiplin dan penuh semangat.';
+            }
+            if (pred === 'Sangat Baik') return `Sangat antusias, terampil, dan berprestasi dalam mengikuti kegiatan ${cleanName}.`;
+            if (pred === 'Cukup') return `Cukup baik dalam mengikuti latihan rutin kegiatan ${cleanName}.`;
+            return `Aktif dan disiplin mengikuti kegiatan ekstrakurikuler ${cleanName} di sekolah.`;
+        }
+
+        function updateModalEkskul(studentId, idx, field, val) {
+            const stu = appData.students.find(s => s.id === studentId);
+            if (!stu) return;
+            if (!stu.extracurriculars[idx]) stu.extracurriculars[idx] = { name: '', predicate: '', desc: '' };
+            stu.extracurriculars[idx][field] = val.trim();
+
+            if (field === 'name' || field === 'predicate') {
+                const item = stu.extracurriculars[idx];
+                if (item.name && !item.predicate) item.predicate = 'Baik';
+                if (item.name) {
+                    item.desc = generateAutoEkskulDesc(item.name, item.predicate);
+                } else {
+                    item.desc = '';
+                }
+                saveData();
+                openStudentDetailModal(studentId);
+                return;
+            }
+            saveData();
+        }
+
+        // =========================================================================
+        // 8. TAB 4: PRATINJAU & CETAK RAPOR FORMAT A4
+        // =========================================================================
+        function populatePreviewDropdown() {
+            const select = document.getElementById('preview-student-select');
+            if (!select) return;
+            const prevVal = select.value;
+            if (appData.students.length === 0) {
+                select.innerHTML = '<option value="">-- Belum ada data siswa --</option>';
+                renderRaporPreview();
+                return;
+            }
+            select.innerHTML = appData.students.map((s, i) => `
+                <option value="${s.id}">${i + 1}. ${escapeHtml(s.name)} (${escapeHtml(s.nisn || s.nis || 'Tanpa NISN')})</option>
+            `).join('');
+            if (prevVal && appData.students.some(s => s.id === prevVal)) {
+                select.value = prevVal;
+            }
+            renderRaporPreview();
+        }
+
+        function navigatePreviewStudent(step) {
+            const select = document.getElementById('preview-student-select');
+            if (!select || appData.students.length === 0) return;
+            const currentIdx = appData.students.findIndex(s => s.id === select.value);
+            const nextIdx = (currentIdx + step + appData.students.length) % appData.students.length;
+            select.value = appData.students[nextIdx].id;
+            renderRaporPreview();
+        }
+
+        function buildRaporSheetHTML(stu) {
+            const s = appData.settings;
+            const phaseParts = (s.classPhase || 'Kelas 3 / Fase B').split('/');
+            const kelasLabel = (phaseParts[0] || 'Kelas 3').trim();
+            const faseLabel = (phaseParts[1] || 'Fase B').trim();
+
+            const subjectRows = appData.subjects.map((sub, i) => {
+                const g = stu.grades?.[sub.id] || { score: '', desc: '' };
+                const scoreText = g.score !== '' ? g.score : '-';
+                const descText = g.desc && g.desc.trim() !== ''
+                    ? escapeHtml(g.desc)
+                    : (g.score !== '' ? escapeHtml(generateAutoDescription(g.score, sub, stu.name)) : '<span style="color:#64748b;font-style:italic;">Belum ada nilai.</span>');
+
+                return `
+                    <tr>
+                        <td style="text-align:center; width:34px;">${i + 1}</td>
+                        <td style="width:210px;">${escapeHtml(sub.name)}</td>
+                        <td style="text-align:center; width:65px; font-weight:bold;">${escapeHtml(scoreText)}</td>
+                        <td>${descText}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const ekskuls = (stu.extracurriculars || []).filter(e => e.name && e.name.trim() !== '');
+            const ekskulRows = ekskuls.length > 0
+                ? ekskuls.map((ex, i) => `
+                    <tr>
+                        <td style="text-align:center; width:34px;">${i + 1}</td>
+                        <td style="width:210px;">${escapeHtml(ex.name)}</td>
+                        <td style="text-align:center; width:90px;">${escapeHtml(ex.predicate || 'Baik')}</td>
+                        <td>${escapeHtml(ex.desc || '-')}</td>
+                    </tr>
+                `).join('')
+                : `<tr><td style="text-align:center;">1</td><td>-</td><td style="text-align:center;">-</td><td>-</td></tr>`;
+
+            const att = stu.attendance || { sick: 0, permit: 0, alpha: 0 };
+            const teacherNote = (stu.teacherNote && stu.teacherNote.trim() !== '')
+                ? escapeHtml(stu.teacherNote)
+                : escapeHtml(generateAutoTeacherNote(stu));
+
+            return `
+                <div class="rapor-sheet">
+                    <div style="text-align:center; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px;">
+                        <div style="font-size: 13pt; font-weight: bold; letter-spacing: 0.5px;">LAPORAN HASIL BELAJAR (RAPOR)</div>
+                        <div style="font-size: 11.5pt; font-weight: bold;">${escapeHtml(s.schoolName.toUpperCase())}</div>
+                        <div style="font-size: 9.5pt;">${escapeHtml(s.schoolAddress)}</div>
+                    </div>
+
+                    <table class="rapor-meta-table">
+                        <tr>
+                            <td style="width:135px;">Nama Peserta Didik</td>
+                            <td style="width:10px;">:</td>
+                            <td style="width:240px; font-weight:bold;">${escapeHtml(stu.name)}</td>
+                            <td style="width:115px;">Kelas / Fase</td>
+                            <td style="width:10px;">:</td>
+                            <td>${escapeHtml(kelasLabel)} / ${escapeHtml(faseLabel)}</td>
+                        </tr>
+                        <tr>
+                            <td>NIS / NISN</td>
+                            <td>:</td>
+                            <td>${escapeHtml(stu.nis || '-')} / ${escapeHtml(stu.nisn || '-')}</td>
+                            <td>Semester</td>
+                            <td>:</td>
+                            <td>${escapeHtml(s.semester)}</td>
+                        </tr>
+                        <tr>
+                            <td>Tempat, Tgl. Lahir</td>
+                            <td>:</td>
+                            <td>${escapeHtml(stu.birthInfo || '-')}</td>
+                            <td>Tahun Pelajaran</td>
+                            <td>:</td>
+                            <td>${escapeHtml(s.academicYear)}</td>
+                        </tr>
+                        <tr>
+                            <td>Nama Sekolah</td>
+                            <td>:</td>
+                            <td>${escapeHtml(s.schoolName)}</td>
+                            <td>Alamat Sekolah</td>
+                            <td>:</td>
+                            <td>${escapeHtml(s.schoolAddress)}</td>
+                        </tr>
+                    </table>
+
+                    <div style="font-weight:bold; margin-top:8px; margin-bottom:4px;">A. CAPAIAN HASIL BELAJAR</div>
+                    <table class="rapor-table" style="font-size: 10pt;">
+                        <thead>
+                            <tr>
+                                <th style="width:34px;">No</th>
+                                <th style="width:210px;">Mata Pelajaran</th>
+                                <th style="width:65px;">Nilai Akhir</th>
+                                <th>Capaian Kompetensi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${subjectRows}
+                        </tbody>
+                    </table>
+
+                    <div style="font-weight:bold; margin-top:10px; margin-bottom:4px;">B. EKSTRAKURIKULER</div>
+                    <table class="rapor-table" style="font-size: 10pt;">
+                        <thead>
+                            <tr>
+                                <th style="width:34px;">No</th>
+                                <th style="width:210px;">Kegiatan Ekstrakurikuler</th>
+                                <th style="width:90px;">Predikat</th>
+                                <th>Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${ekskulRows}
+                        </tbody>
+                    </table>
+
+                    <div style="display:flex; gap:14px; margin-top:10px;">
+                        <div style="width:38%;">
+                            <div style="font-weight:bold; margin-bottom:4px;">C. KETIDAKHADIRAN</div>
+                            <table class="rapor-table" style="font-size: 10pt; margin-top:0;">
+                                <tr>
+                                    <td style="width:65%;">Sakit</td>
+                                    <td style="text-align:center;">${att.sick || 0} hari</td>
+                                </tr>
+                                <tr>
+                                    <td>Izin</td>
+                                    <td style="text-align:center;">${att.permit || 0} hari</td>
+                                </tr>
+                                <tr>
+                                    <td>Tanpa Keterangan</td>
+                                    <td style="text-align:center;">${att.alpha || 0} hari</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div style="width:62%;">
+                            <div style="font-weight:bold; margin-bottom:4px;">D. CATATAN WALI KELAS</div>
+                            <div style="border:1px solid #000; padding:8px; min-height:76px; font-size:10pt;">
+                                ${teacherNote}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:22px; font-size:10.5pt;">
+                        <table style="width:100%; border-collapse:collapse;">
+                            <tr>
+                                <td style="width:35%; text-align:center; vertical-align:top;">
+                                    Mengetahui,<br>Orang Tua/Wali,<br><br><br><br>
+                                    <u>(${escapeHtml(stu.parentName || '........................................')})</u>
+                                </td>
+                                <td style="width:30%;"></td>
+                                <td style="width:35%; text-align:center; vertical-align:top;">
+                                    ${escapeHtml(s.reportDate)}<br>Wali ${escapeHtml(kelasLabel)},<br><br><br><br>
+                                    <b><u>${escapeHtml(s.teacherName || '........................................')}</u></b><br>
+                                    NIP. ${escapeHtml(s.teacherNip || '-')}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" style="text-align:center; padding-top:18px;">
+                                    Mengetahui,<br>Kepala ${escapeHtml(s.schoolName)},<br><br><br><br>
+                                    <b><u>${escapeHtml(s.principalName)}</u></b><br>
+                                    NIP. ${escapeHtml(s.principalNip || '-')}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRaporPreview() {
+            const container = document.getElementById('rapor-preview-container');
+            const select = document.getElementById('preview-student-select');
+            if (!container || !select) return;
+
+            if (appData.students.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-xl p-10 text-center text-slate-500">Belum ada data siswa pada kelas ini.</div>`;
+                return;
+            }
+            const stu = appData.students.find(s => s.id === select.value) || appData.students[0];
+            container.innerHTML = buildRaporSheetHTML(stu);
+        }
+
+        function printSingleRapor() {
+            renderRaporPreview();
+            setTimeout(() => window.print(), 150);
+        }
+
+        function printAllRapors() {
+            const container = document.getElementById('rapor-preview-container');
+            if (!container || appData.students.length === 0) return;
+            container.innerHTML = appData.students.map(stu => buildRaporSheetHTML(stu)).join('');
+            setTimeout(() => {
+                window.print();
+                renderRaporPreview();
+            }, 250);
+        }
+
+        // =========================================================================
+        // 9. EKSPOR LEGER CSV, BACKUP & RESTORE JSON
+        // =========================================================================
+        function exportLegerCSV() {
+            if (appData.students.length === 0) {
+                showToast('Belum ada data siswa untuk diekspor.', 'error');
+                return;
+            }
+            const headers = ['No', 'Nama Siswa', 'NIS', 'NISN', 'L/P', 'Tempat Tanggal Lahir', 'Keterangan Kelas', ...appData.subjects.map(s => s.short), 'Sakit', 'Izin', 'Alpha', 'Catatan Wali Kelas'];
+            const rows = appData.students.map((stu, idx) => {
+                const scores = appData.subjects.map(sub => {
+                    const g = stu.grades && stu.grades[sub.id];
+                    return g && g.score !== '' ? g.score : '';
+                });
+                const att = stu.attendance || { sick: 0, permit: 0, alpha: 0 };
+                return [
+                    idx + 1,
+                    stu.name,
+                    stu.nis || '',
+                    stu.nisn || '',
+                    stu.gender === 'Perempuan' ? 'P' : 'L',
+                    stu.birthInfo || '',
+                    appData.settings.classPhase || '',
+                    ...scores,
+                    att.sick || 0,
+                    att.permit || 0,
+                    att.alpha || 0,
+                    stu.teacherNote || ''
+                ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            downloadBlob(blob, `Leger_Nilai_${appData.settings.classPhase.replace(/[^a-zA-Z0-9]/g, '_')}.csv`);
+            showToast('File Leger CSV berhasil diunduh.', 'success');
+        }
+
+        function exportBackupJSON() {
+            syncActiveRoomFromFlatState();
+            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            downloadBlob(blob, `Backup_ERapor_SDN1_Sungai_Buluh_${new Date().toISOString().slice(0, 10)}.json`);
+            showToast('File backup seluruh kelas berhasil diunduh.', 'success');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed.settings) throw new Error('Format tidak valid');
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+                    loadData();
+                    refreshAllViews();
+                    showToast('Data backup berhasil dipulihkan!', 'success');
+                } catch (err) {
+                    showToast('File backup tidak valid atau rusak.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // =========================================================================
+        // 10. UTILITAS UI (TOAST, MODAL, ESCAPE HTML)
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function showConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('custom-confirm-modal');
+            if (!modal) return;
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-message').textContent = message;
+            const yesBtn = document.getElementById('confirm-modal-yes-btn');
+            yesBtn.onclick = () => {
+                closeConfirmModal();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+            modal.classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('custom-confirm-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Inisialisasi Aplikasi saat Halaman Siap
+        window.onload = function() {
+            loadData();
+            refreshAllViews();
+            switchTab('tab-settings');
+        };
+    </script>
+</body>
+</html>
